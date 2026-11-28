@@ -1,0 +1,1751 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FlotaRed — La Red Argentina de Conductores | CABA & AMBA</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- QRCode.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #090d16;
+            color: #f1f5f9;
+        }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        @keyframes slideDown {
+            from { transform: translateY(-100%); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        .toast-enter { animation: slideDown 0.3s ease-out forwards; }
+    </style>
+</head>
+<body class="antialiased pb-20 selection:bg-emerald-500 selection:text-slate-950">
+
+    <!-- Notificación Flotante -->
+    <div id="toast-container" class="fixed top-4 left-1/2 transform -translate-x-1/2 z-50 w-11/12 max-w-md pointer-events-none"></div>
+
+    <!-- Modal de Reglamento y Condiciones de Uso -->
+    <div id="modal-terms" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-[#11192b] border border-slate-700 rounded-3xl max-w-md w-full max-h-[82vh] flex flex-col shadow-2xl overflow-hidden">
+            <div class="px-5 py-4 bg-slate-900 border-b border-slate-800 flex items-center justify-between">
+                <div class="flex items-center space-x-2">
+                    <i class="fa-solid fa-scale-balanced text-sky-400"></i>
+                    <h3 class="text-sm font-black text-white">Reglamento y Condiciones 🇦🇷</h3>
+                </div>
+                <button onclick="closeTermsModal()" class="text-slate-400 hover:text-white text-lg px-2">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div class="p-5 overflow-y-auto space-y-3 text-xs text-slate-300 leading-relaxed">
+                <div class="bg-[#080c14] p-3 rounded-2xl border border-emerald-500/30">
+                    <strong class="text-emerald-400 block mb-1">1. Admisión: Dueño o Familiar Directo • Autos 2022+ • Antecedentes</strong>
+                    Solo se admiten <strong>dueños directos o familiares directos de 1° grado</strong> (no autos alquilados) con vehículos <strong>año 2022 en adelante</strong> y que carguen su <strong>Certificado de Antecedentes Penales</strong> vigente (Reincidencia), licencia habilitante, VTV y seguro con cobertura de pasajeros.
+                </div>
+                <div class="bg-[#080c14] p-3 rounded-2xl border border-slate-800">
+                    <strong class="text-white block mb-1">2. Intermediación Tecnológica y Responsabilidad</strong>
+                    FlotaRed es una plataforma tecnológica argentina de vinculación entre conductores independientes y pasajeros. Cada conductor opera por cuenta propia y asume total responsabilidad civil y comercial.
+                </div>
+                <div class="bg-[#080c14] p-3 rounded-2xl border border-rose-500/30">
+                    <strong class="text-rose-400 block mb-1">3. Cero "Puenteo" (Código de Ética)</strong>
+                    Queda terminantemente prohibido entregar tarjetas personales o QR propio a pasajeros captados por otro colega de la red. La deslealtad conlleva la expulsión inmediata y pérdida de saldo y regalías acumuladas.
+                </div>
+                <div class="bg-[#080c14] p-3 rounded-2xl border border-amber-500/30">
+                    <strong class="text-amber-400 block mb-1">4. Permanencia como Socio Fundador (15 Días)</strong>
+                    Para conservar el 12% vitalicio y el bono inicial de $10.000, el fundador debe sumar al menos <strong>5 clientes con su QR</strong> o <strong>2 colegas activos</strong> en sus primeros 15 días; caso contrario pasa a categoría Estándar (8%).
+                </div>
+                <div class="bg-[#080c14] p-3 rounded-2xl border border-slate-800">
+                    <strong class="text-sky-400 block mb-1">5. Reservas Programadas y Puntualidad</strong>
+                    Las reservas a aeropuertos o turnos congelan $3.000 de garantía preventiva en billetera (liberados al iniciar el viaje). Llegar tarde o dejar plantado al pasajero implica la pérdida de la garantía.
+                </div>
+            </div>
+            <div class="p-4 bg-slate-900 border-t border-slate-800">
+                <button onclick="acceptTermsFromModal()" class="w-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black py-3 rounded-2xl text-xs transition-all">
+                    Entendido y Acepto el Reglamento
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Barra Superior de Navegación (Estilo Oficial FlotaRed) -->
+    <header class="bg-[#0d1320]/95 backdrop-blur-md text-white sticky top-0 z-40 shadow-xl border-b border-slate-800/80">
+        <div class="max-w-md mx-auto px-3.5 py-3 flex items-center justify-between">
+            <div class="flex items-center space-x-2.5">
+                <div class="bg-gradient-to-br from-sky-400 to-emerald-500 text-slate-950 font-black w-8 h-8 rounded-lg flex items-center justify-center text-base shadow-md shadow-sky-500/20">
+                    <i class="fa-solid fa-route"></i>
+                </div>
+                <div>
+                    <span class="font-black text-base tracking-tight">Flota<span class="text-sky-400">Red</span> <span class="text-xs">🇦🇷</span></span>
+                    <div class="flex items-center space-x-1.5">
+                        <span id="db-status-dot" class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse"></span>
+                        <span id="db-status-text" class="text-[9px] text-slate-400 font-bold uppercase tracking-wider">Hecha en Argentina</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Navegación Principal: 3 Modos -->
+            <div class="bg-slate-900 p-1 rounded-xl flex text-[11px] font-bold border border-slate-800">
+                <button id="btn-role-info" onclick="switchRole('info')" class="px-2.5 py-1.5 rounded-lg bg-emerald-500 text-slate-950 transition-all shadow-sm font-extrabold">
+                    <i class="fa-solid fa-fire mr-1"></i>El Plan
+                </button>
+                <button id="btn-role-passenger" onclick="switchRole('passenger')" class="px-2.5 py-1.5 rounded-lg text-slate-300 hover:text-white transition-all">
+                    <i class="fa-solid fa-car mr-1"></i>Pedir
+                </button>
+                <button id="btn-role-driver" onclick="switchRole('driver')" class="px-2.5 py-1.5 rounded-lg text-slate-300 hover:text-white transition-all">
+                    <i class="fa-solid fa-id-card mr-1"></i>Mi Panel
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- CONTENEDOR PRINCIPAL -->
+    <main class="max-w-md mx-auto px-4 pt-5">
+
+        <!-- ========================================================= -->
+        <!-- VISTA 0: EL PLAN OFICIAL FLOTARED + MUNDO SEGURO + SIMULADOR -->
+        <!-- ========================================================= -->
+        <section id="view-info" class="space-y-6">
+            
+            <!-- Hero Principal (Identidad Nacional + Cupo 1.000 Fundadores) -->
+            <div class="bg-gradient-to-b from-[#11192b] to-[#0b101b] p-6 rounded-3xl shadow-2xl border border-slate-800 space-y-4 relative overflow-hidden">
+                <div class="flex flex-wrap gap-2 items-center">
+                    <span class="inline-flex items-center space-x-1.5 bg-sky-500/15 border border-sky-400/40 text-sky-300 text-[10px] font-extrabold px-2.5 py-1 rounded-full tracking-wide">
+                        <span>🇦🇷 100% INDUSTRIA ARGENTINA</span>
+                    </span>
+                    <span class="inline-flex items-center space-x-1 bg-amber-500/15 border border-amber-400/40 text-amber-300 text-[10px] font-extrabold px-2.5 py-1 rounded-full">
+                        <i class="fa-solid fa-crown"></i>
+                        <span>DUEÑO / FAMILIAR • 2022+ • ANTECEDENTES</span>
+                    </span>
+                </div>
+
+                <h1 class="text-3xl font-black leading-[1.12] tracking-tight text-white">
+                    Basta de regalar el <span class="text-rose-500">30%</span> afuera. <span class="text-sky-400">La red de transporte</span> <span class="text-emerald-400">es argentina.</span>
+                </h1>
+                
+                <p class="text-xs text-slate-300 leading-relaxed">
+                    <strong>FlotaRed 🇦🇷</strong> es la primera red colaborativa creada por y para choferes argentinos de <strong>CABA y AMBA</strong> (solo <strong>dueños directos o familiares directos</strong> con autos <strong>2022+</strong> y <strong>antecedentes verificados</strong>). Pagás solo 8% cuando hacés tus viajes y cobrás <strong>12% directo al instante</strong> cuando otro colega lleva a un cliente tuyo.
+                </p>
+
+                <!-- Barra de Progreso Real desde 0 hacia 1.000 Fundadores -->
+                <div class="bg-[#070a11] p-4 rounded-2xl border border-slate-800 space-y-3">
+                    <div class="flex justify-between items-center text-xs">
+                        <span class="font-bold text-slate-200"><i class="fa-solid fa-users text-sky-400 mr-1.5"></i>Conductores Fundadores 🇦🇷</span>
+                        <span id="founder-slots-label" class="font-black text-amber-400">0 / 1.000</span>
+                    </div>
+                    <div class="w-full bg-slate-800 rounded-full h-3 overflow-hidden border border-slate-700">
+                        <div id="founder-progress-bar" class="bg-gradient-to-r from-sky-400 via-emerald-400 to-amber-400 h-3 rounded-full transition-all duration-500" style="width: 2%"></div>
+                    </div>
+                    <div class="grid grid-cols-3 gap-2 pt-1 text-[10px] text-center">
+                        <div class="bg-[#0e1525] border border-emerald-500/30 rounded-xl p-2">
+                            <span class="font-black text-emerald-400 block text-xs">100 Autos</span>
+                            <span class="text-slate-400">Apertura Piloto</span>
+                        </div>
+                        <div class="bg-[#0e1525] border border-sky-500/30 rounded-xl p-2">
+                            <span class="font-black text-sky-400 block text-xs">500 Autos</span>
+                            <span class="text-slate-400">CABA + GNC</span>
+                        </div>
+                        <div class="bg-[#0e1525] border border-amber-500/30 rounded-xl p-2">
+                            <span class="font-black text-amber-400 block text-xs">1.000 Autos</span>
+                            <span class="text-slate-400">Cierre Fundador</span>
+                        </div>
+                    </div>
+                    <div class="bg-amber-500/10 border border-amber-500/30 rounded-xl p-2.5 text-[11px] text-amber-200 leading-snug">
+                        <i class="fa-solid fa-bolt text-amber-400 mr-1"></i> <strong>Regla de Fundador Activo:</strong> Para mantener el 12% vitalicio y el bono de $10.000, tenés que sumar <strong>5 clientes con tu QR o 2 colegas en los primeros 15 días</strong>.
+                    </div>
+                </div>
+
+                <button onclick="switchRole('driver')" class="w-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black py-3.5 px-4 rounded-2xl text-xs shadow-lg shadow-emerald-500/20 transition-all flex items-center justify-center space-x-2">
+                    <i class="fa-solid fa-crown"></i>
+                    <span>Asegurar Cupo Fundador (Dueño/Familiar • 2022+)</span>
+                </button>
+            </div>
+
+            <!-- Paso a Paso Operativo (Compatible con Uber/DiDi) -->
+            <div class="bg-[#11192b] rounded-3xl p-5 border border-slate-800 space-y-4">
+                <div class="border-b border-slate-800 pb-3">
+                    <span class="text-[10px] font-extrabold uppercase tracking-wider text-sky-400">Operativa Real • Hecha Acá</span>
+                    <h2 class="text-lg font-black text-white">¿Cómo funciona sin dejar tus apps?</h2>
+                </div>
+
+                <div class="space-y-3.5">
+                    <div class="flex items-start space-x-3">
+                        <div class="w-7 h-7 rounded-full bg-sky-500/15 border border-sky-500/40 text-sky-400 font-black text-xs flex items-center justify-center shrink-0 mt-0.5">1</div>
+                        <div>
+                            <h3 class="text-xs font-extrabold text-white">Tu Tarjeta VIP y QR personal en el auto</h3>
+                            <p class="text-[11px] text-slate-400 mt-0.5">El pasajero escanea tu QR, ve tu ficha personal verificada (dueño o familiar directo, auto 2022+ y antecedentes al día), sube su captura y viaja <strong>5% más barato</strong>.</p>
+                        </div>
+                    </div>
+
+                    <div class="flex items-start space-x-3">
+                        <div class="w-7 h-7 rounded-full bg-emerald-500/15 border border-emerald-500/40 text-emerald-400 font-black text-xs flex items-center justify-center shrink-0 mt-0.5">2</div>
+                        <div>
+                            <h3 class="text-xs font-extrabold text-white">Alertas en 2° plano + Radar entre viajes</h3>
+                            <p class="text-[11px] text-slate-400 mt-0.5">Seguís trabajando con Uber/DiDi normal: recibís alertas por <strong>Telegram/WhatsApp</strong> de tus clientes o tu zona, y al bajar un pasajero actualizás tu GPS en un toque.</p>
+                        </div>
+                    </div>
+
+                    <div class="flex items-start space-x-3">
+                        <div class="w-7 h-7 rounded-full bg-amber-500/20 border border-amber-400/40 text-amber-300 font-black text-xs flex items-center justify-center shrink-0 mt-0.5">3</div>
+                        <div>
+                            <h3 class="text-xs font-extrabold text-white">Que la ganancia quede en manos argentinas</h3>
+                            <p class="text-[11px] text-slate-400 mt-0.5">Si hacés vos el viaje de tu cliente, pagás solo 8%. Si estás ocupado y lo cubre un colega, <strong>cobrás 12% directo en tu billetera al instante</strong>.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tabla Comparativa + Simulador Interactivo -->
+            <div class="bg-[#11192b] rounded-3xl p-5 border border-slate-800 space-y-4">
+                <div class="border-b border-slate-800 pb-3">
+                    <span class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-400">Números Claros • Viaje de $10.000</span>
+                    <h2 class="text-lg font-black text-white">Lo que te queda limpio en el bolsillo</h2>
+                </div>
+
+                <div class="overflow-hidden rounded-2xl border border-slate-800 text-xs">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-slate-900 text-slate-300">
+                                <th class="p-3 font-bold">Modalidad</th>
+                                <th class="p-3 font-bold text-right">Neto Chofer</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-800 bg-[#0b101b]">
+                            <tr>
+                                <td class="p-3 text-slate-300">
+                                    <strong>Apps Extranjeras (Uber / DiDi)</strong><br>
+                                    <span class="text-[10px] text-rose-400">Se llevan ~30% afuera del país</span>
+                                </td>
+                                <td class="p-3 text-right font-extrabold text-rose-400">$7.000</td>
+                            </tr>
+                            <tr class="bg-emerald-950/30">
+                                <td class="p-3 text-white">
+                                    <strong>Viaje de TU Cliente (Canon 8%) 🇦🇷</strong><br>
+                                    <span class="text-[10px] text-emerald-400">Cobrás $9.500 (5% OFF) • -$760 red</span>
+                                </td>
+                                <td class="p-3 text-right font-black text-emerald-400">$8.740 <span class="block text-[9px] font-normal">(+$1.740 vs App)</span></td>
+                            </tr>
+                            <tr>
+                                <td class="p-3 text-slate-200">
+                                    <strong>Viaje de Colega (20% total)</strong><br>
+                                    <span class="text-[10px] text-slate-400">12% directo al dueño + 8% red</span>
+                                </td>
+                                <td class="p-3 text-right font-extrabold text-white">$7.600 <span class="block text-[9px] text-emerald-400 font-normal">(+$600 vs App)</span></td>
+                            </tr>
+                            <tr class="bg-amber-950/25">
+                                <td class="p-3 text-amber-200">
+                                    <strong>Regalía Pasiva (Sin manejar)</strong><br>
+                                    <span class="text-[10px] text-amber-400/80">Otro colega lleva a TU cliente (12%)</span>
+                                </td>
+                                <td class="p-3 text-right font-black text-amber-400">+$1.140 <span class="block text-[9px] font-normal">En el acto</span></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Calculadora Interactiva -->
+                <div class="bg-[#070a11] p-4 rounded-2xl space-y-3.5 border border-slate-800">
+                    <div class="flex items-center justify-between">
+                        <h4 class="text-xs font-extrabold text-emerald-400 uppercase tracking-wide">
+                            <i class="fa-solid fa-calculator mr-1"></i> Simulador de Ingreso Pasivo
+                        </h4>
+                        <span class="text-[10px] bg-emerald-500/15 text-emerald-300 px-2 py-0.5 rounded-full font-bold">Mové las barras</span>
+                    </div>
+
+                    <div class="space-y-1">
+                        <div class="flex justify-between text-xs">
+                            <span class="text-slate-300">Tus pasajeros captados (QR):</span>
+                            <span id="calc-val-passengers" class="font-black text-emerald-400">60 pasajeros</span>
+                        </div>
+                        <input type="range" id="calc-passengers" min="10" max="250" step="5" value="60" oninput="updateIncomeCalculator()" class="w-full accent-emerald-500 h-1.5 bg-slate-800 rounded-lg cursor-pointer">
+                    </div>
+
+                    <div class="space-y-1">
+                        <div class="flex justify-between text-xs">
+                            <span class="text-slate-300">Viajes por mes de cada cliente:</span>
+                            <span id="calc-val-trips" class="font-black text-emerald-400">4 viajes/mes</span>
+                        </div>
+                        <input type="range" id="calc-trips" min="1" max="12" step="1" value="4" oninput="updateIncomeCalculator()" class="w-full accent-emerald-500 h-1.5 bg-slate-800 rounded-lg cursor-pointer">
+                    </div>
+
+                    <div class="space-y-1">
+                        <div class="flex justify-between text-xs">
+                            <span class="text-slate-300">Colegas invitados en GNC (2%):</span>
+                            <span id="calc-val-drivers" class="font-black text-amber-400">5 colegas</span>
+                        </div>
+                        <input type="range" id="calc-drivers" min="0" max="30" step="1" value="5" oninput="updateIncomeCalculator()" class="w-full accent-amber-400 h-1.5 bg-slate-800 rounded-lg cursor-pointer">
+                    </div>
+
+                    <div class="bg-[#0f1626] p-3 rounded-xl space-y-1 text-[11px] border border-slate-800">
+                        <div class="flex justify-between text-slate-300">
+                            <span>Regalía 12% por tus clientes (<span id="calc-total-client-trips">240</span> viajes):</span>
+                            <span id="calc-passive-clients" class="font-bold text-white">$273.600</span>
+                        </div>
+                        <div class="flex justify-between text-slate-300">
+                            <span>Regalía 2% por tus colegas referidos:</span>
+                            <span id="calc-passive-drivers" class="font-bold text-amber-300">$38.000</span>
+                        </div>
+                    </div>
+
+                    <div class="pt-2 border-t border-slate-800 flex justify-between items-center">
+                        <div>
+                            <span class="text-xs text-slate-300 block">Ingreso pasivo mensual:</span>
+                            <span id="calc-annual-total" class="text-[10px] text-emerald-400/80">$3.739.200 / año</span>
+                        </div>
+                        <span id="calc-monthly-total" class="text-xl font-black text-emerald-400">+$311.600 / mes</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CONVENIO OFICIAL FLOTARED × MUNDO SEGURO + GNC Y CHAPISTA -->
+            <div class="bg-gradient-to-br from-[#131d33] to-[#0b101b] rounded-3xl p-5 border border-sky-500/30 space-y-4 shadow-xl">
+                <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+                    <div>
+                        <span class="text-[10px] font-black uppercase tracking-widest text-sky-400">FLOTARED × MUNDO SEGURO 🇦🇷</span>
+                        <h2 class="text-lg font-black text-white mt-0.5">Tu seguro con <span class="text-sky-400">30% de descuento</span></h2>
+                    </div>
+                    <span class="bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 text-[10px] font-extrabold px-2.5 py-1 rounded-full">Acuerdo Activo</span>
+                </div>
+
+                <p class="text-xs text-slate-300 leading-relaxed">
+                    Acuerdo exclusivo cerrado para afiliados de FlotaRed: <strong>30% OFF en seguro completo</strong> (Robo total y parcial + Incendio) + tarifa preferencial en <strong>Taller Chapista</strong>. Además podés cotizar por WhatsApp enviando foto y año de tu auto.
+                </p>
+
+                <div class="grid grid-cols-2 gap-2.5 text-xs">
+                    <div class="bg-[#080c14] p-3 rounded-2xl border border-slate-800">
+                        <span class="text-sky-400 font-black text-lg block">30% OFF</span>
+                        <span class="text-[11px] text-slate-400">En tu póliza completa + Chapista</span>
+                    </div>
+                    <div class="bg-[#080c14] p-3 rounded-2xl border border-slate-800">
+                        <span class="text-amber-400 font-black text-lg block">GNC 500+</span>
+                        <span class="text-[11px] text-slate-400">Descuento por m³ al llegar a 500 autos</span>
+                    </div>
+                </div>
+
+                <a href="https://wa.me/5491100000000?text=Hola%20FlotaRed!%20Quiero%20cotizar%20el%20seguro%20con%2030%25%20de%20descuento%20de%20Mundo%20Seguro.%20Te%20paso%20el%20a%C3%B1o%20y%20foto%20de%20mi%20auto:" target="_blank" class="w-full bg-sky-500 hover:bg-sky-400 text-slate-950 font-black py-3 px-4 rounded-2xl text-xs flex items-center justify-center space-x-2 transition-all">
+                    <i class="fa-brands fa-whatsapp text-base"></i>
+                    <span>Cotizar Seguro 30% OFF por WhatsApp</span>
+                </a>
+            </div>
+
+            <!-- Speech para el GNC y Mensajes Listos -->
+            <div class="bg-[#11192b] rounded-3xl p-5 border border-slate-800 space-y-4">
+                <div class="border-b border-slate-800 pb-2">
+                    <span class="text-[10px] font-extrabold uppercase tracking-wider text-amber-400">Herramienta de Calle</span>
+                    <h2 class="text-base font-black text-white">Speech para el GNC y WhatsApp</h2>
+                </div>
+
+                <div class="bg-[#080c14] border border-amber-500/30 rounded-2xl p-3.5 space-y-1.5">
+                    <span class="text-xs font-extrabold text-amber-400"><i class="fa-solid fa-gas-pump mr-1"></i> Qué decir cargando gas:</span>
+                    <p class="text-xs text-slate-300 italic leading-relaxed">
+                        "¿Cómo va colega? Qué lindo auto tenés, ¿sos dueño o familiar directo? Te comento rápido: con 20 años de agencia estamos armando <strong>FlotaRed 🇦🇷</strong>, una red 100% argentina de 1.000 choferes en CABA y AMBA (solo dueños o familiares directos, autos 2022+ y antecedentes limpios) para dejar de regalar el 30% a las apps extranjeras. Cada pasajero que escanea tu QR pasa a ser tuyo: si lo llevás vos pagás solo 8%, y si viaja con otro colega <strong>vos cobrás el 12% directo en el acto</strong>. Entrás con $10.000 de saldo..."
+                    </p>
+                </div>
+
+                <div class="space-y-2">
+                    <label class="block text-xs font-bold text-slate-300">Mensaje listo para mandar a un colega por WhatsApp:</label>
+                    <textarea id="speech-wa-driver" rows="4" readonly class="w-full bg-[#080c14] border border-slate-800 rounded-2xl p-3 text-xs text-slate-300 focus:outline-none">Hola colega! Te paso el link de FlotaRed 🇦🇷: la primera red 100% argentina de conductores (dueños o familiares directos, autos 2022+ y antecedentes verificados) para dejar de regalar el 30% a las apps de afuera. Cada cliente que captás con tu QR te deja el 12% directo al instante cuando viaja con otro colega (y pagás solo 8% cuando lo hacés vos) + $10.000 de saldo inicial. Mirá los números acá:</textarea>
+                    <button onclick="sendDriverInviteWA()" class="w-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black py-3 px-4 rounded-2xl text-xs flex items-center justify-center space-x-2 transition-colors">
+                        <i class="fa-brands fa-whatsapp text-base"></i>
+                        <span>Enviar invitación + Mi Link por WhatsApp</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Botón de acceso directo al Reglamento -->
+            <div class="text-center pb-4">
+                <button onclick="openTermsModal()" class="text-xs text-slate-400 hover:text-sky-400 underline font-semibold transition-colors">
+                    <i class="fa-solid fa-scale-balanced mr-1"></i> Leer Reglamento Operativo y Condiciones de Uso
+                </button>
+            </div>
+        </section>
+
+
+        <!-- ========================================================= -->
+        <!-- VISTA 1: MODO PASAJERO (TARJETA VIP CHOFER + 5% OFF)       -->
+        <!-- ========================================================= -->
+        <section id="view-passenger" class="hidden space-y-4">
+            
+            <!-- TARJETA PERSONAL VIP DEL CHOFER -->
+            <div class="bg-gradient-to-br from-[#131d33] via-[#0f172a] to-[#080c14] text-white rounded-3xl shadow-2xl border border-sky-500/40 overflow-hidden">
+                <!-- Franja Superior -->
+                <div class="bg-sky-500/15 border-b border-sky-500/25 px-4 py-2 flex items-center justify-between">
+                    <span class="text-[10px] font-black uppercase tracking-wider text-sky-300 flex items-center">
+                        <span>🇦🇷 Red Argentina de Choferes • FlotaRed</span>
+                    </span>
+                    <span id="vip-card-badge" class="text-[10px] font-mono font-bold bg-slate-900/90 text-amber-300 px-2 py-0.5 rounded-full border border-amber-400/30">
+                        <i class="fa-solid fa-crown mr-1"></i><span id="active-ref-code">FUNDADOR-01</span>
+                    </span>
+                </div>
+
+                <!-- Cuerpo de Credencial con Foto de Rostro + Auto -->
+                <div class="p-4 space-y-3">
+                    <div class="flex items-center space-x-3.5">
+                        <div class="relative shrink-0">
+                            <img id="vip-driver-face" src="https://placehold.co/160x160/0f172a/10b981?text=Chofer" alt="Chofer Verificado" class="w-16 h-16 rounded-2xl object-cover border-2 border-emerald-400 shadow-lg">
+                            <span class="absolute -bottom-1 -right-1 bg-emerald-500 text-slate-950 w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-black border-2 border-[#0f172a]">
+                                <i class="fa-solid fa-check"></i>
+                            </span>
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <h2 id="vip-driver-name" class="text-base font-black text-white truncate">Conductor Oficial FlotaRed</h2>
+                            <p id="vip-driver-car" class="text-xs text-slate-300 font-semibold truncate mt-0.5">Unidad 2022+ • Dueño/Familiar Directo</p>
+                            <div class="flex flex-wrap gap-1.5 mt-1.5">
+                                <span class="text-[10px] bg-emerald-500/20 text-emerald-300 px-2 py-0.5 rounded-md font-bold">5% OFF Activo</span>
+                                <span class="text-[10px] bg-sky-500/20 text-sky-300 px-2 py-0.5 rounded-md font-bold"><i class="fa-solid fa-shield-check mr-0.5"></i>Antecedentes OK</span>
+                            </div>
+                        </div>
+                        <img id="vip-driver-car-photo" src="https://placehold.co/200x140/1e293b/10b981?text=Auto+2022+" alt="Vehículo" class="w-16 h-14 rounded-xl object-cover border border-slate-700 shrink-0 hidden sm:block">
+                    </div>
+
+                    <p class="text-[11px] text-slate-400 leading-snug bg-[#070a11]/80 p-2.5 rounded-xl border border-slate-800/80">
+                        <i class="fa-solid fa-heart text-sky-400 mr-1"></i> Viajando con <strong>FlotaRed 🇦🇷</strong> pagás <strong>5% menos</strong> que en las apps extranjeras, atendido por <strong>dueños o familiares directos</strong> en autos <strong>2022+</strong> con antecedentes verificados.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Tarjeta Principal de Cotización y Reserva -->
+            <div class="bg-[#11192b] rounded-3xl shadow-xl border border-slate-800 p-5 space-y-4">
+                <div class="border-b border-slate-800 pb-3">
+                    <h2 class="text-lg font-black text-white">Pedí tu viaje con 5% de descuento</h2>
+                    <p class="text-xs text-slate-400 mt-0.5">Subí la captura de Uber, DiDi o Cabify y pagá menos con unidades 2022+.</p>
+                </div>
+
+                <!-- Tipo de viaje -->
+                <div class="grid grid-cols-2 gap-2 bg-[#080c14] p-1 rounded-xl border border-slate-800">
+                    <button type="button" id="trip-now" onclick="setTripType('now')" class="py-2 px-3 rounded-lg bg-emerald-500 text-slate-950 font-extrabold text-xs shadow-sm transition-all">
+                        <i class="fa-solid fa-bolt mr-1"></i> Viajar Ahora
+                    </button>
+                    <button type="button" id="trip-schedule" onclick="setTripType('schedule')" class="py-2 px-3 rounded-lg text-slate-400 font-semibold text-xs hover:text-white transition-all">
+                        <i class="fa-regular fa-calendar-check text-emerald-400 mr-1"></i> Programar Reserva
+                    </button>
+                </div>
+
+                <!-- Campos de Fecha/Hora -->
+                <div id="schedule-fields" class="hidden grid grid-cols-2 gap-3 bg-emerald-950/30 p-3 rounded-xl border border-emerald-500/30">
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-300 mb-1">Fecha del viaje</label>
+                        <input type="date" id="trip-date" class="w-full text-xs bg-[#080c14] text-white border border-slate-700 rounded-lg px-2.5 py-2 focus:outline-none focus:border-emerald-500">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-300 mb-1">Hora de retiro</label>
+                        <input type="time" id="trip-time" class="w-full text-xs bg-[#080c14] text-white border border-slate-700 rounded-lg px-2.5 py-2 focus:outline-none focus:border-emerald-500">
+                    </div>
+                </div>
+
+                <!-- Paso 1: Subir Captura -->
+                <div>
+                    <label class="block text-xs font-bold text-slate-300 mb-1.5">1. Captura de pantalla de la app</label>
+                    <label for="screenshot-upload" class="flex flex-col items-center justify-center w-full h-24 border-2 border-dashed border-slate-700 rounded-2xl cursor-pointer bg-[#080c14] hover:border-emerald-500/50 transition-colors">
+                        <div id="upload-placeholder" class="flex flex-col items-center justify-center px-4 text-center">
+                            <i class="fa-solid fa-camera text-xl text-emerald-400 mb-1"></i>
+                            <p class="text-xs font-bold text-slate-300">Tocá para adjuntar captura de Uber / DiDi</p>
+                        </div>
+                        <div id="upload-preview" class="hidden flex items-center space-x-3 px-4 w-full">
+                            <div class="w-10 h-12 bg-slate-800 rounded-lg flex items-center justify-center text-emerald-400 shrink-0">
+                                <i class="fa-solid fa-image text-lg"></i>
+                            </div>
+                            <div class="text-left overflow-hidden">
+                                <p id="file-name" class="text-xs font-bold text-white truncate">captura.jpg</p>
+                                <p class="text-[11px] text-emerald-400 font-semibold"><i class="fa-solid fa-check-circle mr-1"></i>Imagen lista</p>
+                            </div>
+                        </div>
+                        <input id="screenshot-upload" type="file" accept="image/*" class="hidden" onchange="handleFileUpload(event)" />
+                    </label>
+                </div>
+
+                <!-- Paso 2: Ingresar Tarifa -->
+                <div>
+                    <label for="app-price" class="block text-xs font-bold text-slate-300 mb-1.5">2. ¿Cuánto marca la captura de la app? ($ ARS)</label>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400 font-bold">$</span>
+                        <input type="number" id="app-price" placeholder="Ej: 10000" oninput="calculateDiscount()" class="w-full pl-8 pr-4 py-3 bg-[#080c14] border border-slate-700 rounded-xl text-base font-extrabold text-white focus:outline-none focus:border-emerald-500 transition-all">
+                    </div>
+                </div>
+
+                <!-- Caja de Cálculo Automático (-5%) -->
+                <div class="bg-emerald-950/30 border border-emerald-500/30 rounded-2xl p-4 space-y-1.5">
+                    <div class="flex justify-between text-xs text-slate-400">
+                        <span>Tarifa en App tradicional:</span>
+                        <span id="display-original" class="line-through font-medium">$0</span>
+                    </div>
+                    <div class="flex justify-between text-xs text-emerald-400 font-bold">
+                        <span>Descuento FlotaRed (5% OFF):</span>
+                        <span id="display-savings">-$0</span>
+                    </div>
+                    <div class="border-t border-emerald-500/20 pt-2 flex justify-between items-center">
+                        <span class="text-sm font-bold text-white">Pagás directo al chofer:</span>
+                        <span id="display-final" class="text-2xl font-black text-emerald-400">$0</span>
+                    </div>
+                </div>
+
+                <!-- Paso 3: Datos de Retiro -->
+                <div class="space-y-3 pt-1">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-300 mb-1">3. Dirección de retiro y destino aproximado</label>
+                        <input type="text" id="pickup-address" placeholder="Ej: Av. Santa Fe 3250 hasta Aeroparque" class="w-full px-3.5 py-2.5 text-sm bg-[#080c14] text-white border border-slate-700 rounded-xl focus:outline-none focus:border-emerald-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-300 mb-1">Tu nombre y WhatsApp</label>
+                        <input type="text" id="passenger-phone" placeholder="Ej: Laura - 11 5432-1098" class="w-full px-3.5 py-2.5 text-sm bg-[#080c14] text-white border border-slate-700 rounded-xl focus:outline-none focus:border-emerald-500">
+                    </div>
+                </div>
+
+                <!-- Botón Confirmar Pedido -->
+                <button id="btn-submit-ride" onclick="submitRideRequest()" class="w-full bg-emerald-500 hover:bg-emerald-400 active:scale-[0.99] text-slate-950 font-black py-3.5 px-4 rounded-2xl shadow-lg shadow-emerald-500/20 transition-all flex items-center justify-center space-x-2 text-sm">
+                    <span>Solicitar Auto con 5% OFF</span>
+                    <i class="fa-solid fa-paper-plane"></i>
+                </button>
+            </div>
+
+            <!-- Mis Pedidos Recientes en Vivo -->
+            <div class="bg-[#11192b] rounded-3xl p-4 shadow-lg border border-slate-800 space-y-3">
+                <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-400">Estado de solicitudes en la Red</h3>
+                <div id="passenger-rides-list" class="space-y-2 text-xs text-slate-400">
+                    <p class="italic text-center py-2">Aún no realizaste pedidos en esta sesión.</p>
+                </div>
+            </div>
+        </section>
+
+
+        <!-- ========================================================= -->
+        <!-- VISTA 2: MI PANEL CHOFER (Registro, Tablero, Alertas, QR) -->
+        <!-- ========================================================= -->
+        <section id="view-driver" class="hidden space-y-4">
+
+            <!-- FORMULARIO DE ALTA DE CHOFER -->
+            <div id="driver-register-box" class="bg-[#11192b] rounded-3xl p-5 shadow-xl border border-slate-800 space-y-4">
+                <div class="border-b border-slate-800 pb-3">
+                    <span class="bg-sky-500/15 text-sky-300 border border-sky-400/40 text-[10px] font-extrabold uppercase px-2.5 py-0.5 rounded-full">🇦🇷 Dueños o Familiares Directos • Autos 2022+</span>
+                    <h2 class="text-lg font-black text-white mt-2">Reservá tu lugar de Socio Fundador</h2>
+                    <p class="text-xs text-slate-400 mt-0.5">Creá tu <strong class="text-white">Tarjeta VIP personal</strong>, asegurá el <strong class="text-white">12% de comisión directa</strong> + <strong class="text-emerald-400">$10.000 de saldo inicial</strong>.</p>
+                </div>
+
+                <!-- Aviso de Requisitos Obligatorios + Meta 15 Días -->
+                <div class="bg-amber-500/10 border border-amber-500/30 rounded-2xl p-3 text-xs text-amber-200 space-y-1.5">
+                    <span class="font-extrabold text-amber-400 block"><i class="fa-solid fa-shield-halved mr-1"></i> Requisitos de Admisión y Permanencia:</span>
+                    <ul class="text-[11px] leading-snug space-y-1 list-disc pl-4">
+                        <li>Ser <strong>Dueño Directo o Familiar Directo</strong> del vehículo (no alquilado).</li>
+                        <li>Vehículo modelo <strong>2022 en adelante</strong> (obligatorio).</li>
+                        <li>Carga de <strong>Certificado de Antecedentes Penales</strong> vigente.</li>
+                        <li>Sumar <strong>5 clientes con tu QR</strong> o <strong>2 colegas activos</strong> en los primeros 15 días para mantener el 12% vitalicio.</li>
+                    </ul>
+                </div>
+
+                <div class="space-y-3">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-300 mb-1">Tu Nombre y Apellido</label>
+                        <input type="text" id="reg-driver-name" placeholder="Ej: Roberto Gómez" class="w-full px-3.5 py-2.5 text-sm bg-[#080c14] text-white border border-slate-700 rounded-xl focus:outline-none focus:border-emerald-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-300 mb-1">Vínculo con el Vehículo (Obligatorio)</label>
+                        <select id="reg-driver-ownership" class="w-full px-3.5 py-2.5 text-sm bg-[#080c14] text-white border border-slate-700 rounded-xl focus:outline-none focus:border-emerald-500">
+                            <option value="Dueño Directo (Titular)">Dueño Directo (Cédula Verde a mi nombre)</option>
+                            <option value="Familiar Directo (1° Grado)">Familiar Directo (Cónyuge / Padre / Madre / Hijo/a)</option>
+                        </select>
+                    </div>
+                    <div class="grid grid-cols-3 gap-2">
+                        <div class="col-span-2">
+                            <label class="block text-xs font-bold text-slate-300 mb-1">Vehículo y Patente</label>
+                            <input type="text" id="reg-driver-car" placeholder="Ej: Fiat Cronos • AF 456 GH" class="w-full px-3.5 py-2.5 text-sm bg-[#080c14] text-white border border-slate-700 rounded-xl focus:outline-none focus:border-emerald-500">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-300 mb-1">Año (2022+)</label>
+                            <select id="reg-driver-year" class="w-full px-2.5 py-2.5 text-sm bg-[#080c14] text-white border border-slate-700 rounded-xl focus:outline-none focus:border-emerald-500">
+                                <option value="2026">2026</option>
+                                <option value="2025">2025</option>
+                                <option value="2024">2024</option>
+                                <option value="2023">2023</option>
+                                <option value="2022" selected>2022</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-300 mb-1">Tu WhatsApp</label>
+                        <input type="tel" id="reg-driver-phone" placeholder="Ej: 11 6789-0123" class="w-full px-3.5 py-2.5 text-sm bg-[#080c14] text-white border border-slate-700 rounded-xl focus:outline-none focus:border-emerald-500">
+                    </div>
+
+                    <!-- Carga Obligatoria: Certificado de Antecedentes Penales -->
+                    <div>
+                        <label class="block text-xs font-bold text-slate-300 mb-1">
+                            Certificado de Antecedentes Penales (Obligatorio) <span class="text-rose-400">*</span>
+                        </label>
+                        <label for="reg-driver-antecedentes" class="flex items-center justify-between px-3.5 py-2.5 border-2 border-dashed border-sky-500/40 rounded-xl cursor-pointer bg-[#080c14] hover:border-sky-400 transition-colors">
+                            <div class="flex items-center space-x-2.5 overflow-hidden">
+                                <i id="antecedentes-icon" class="fa-solid fa-file-shield text-sky-400 text-lg shrink-0"></i>
+                                <div class="truncate">
+                                    <span id="antecedentes-filename" class="text-xs font-bold text-slate-200 block truncate">Adjuntar PDF o Foto del Certificado</span>
+                                    <span class="text-[10px] text-slate-400 block">Registro Nacional de Reincidencia vigente</span>
+                                </div>
+                            </div>
+                            <span class="bg-sky-500/20 text-sky-300 text-[10px] font-extrabold px-2.5 py-1 rounded-lg shrink-0">Subir</span>
+                            <input id="reg-driver-antecedentes" type="file" accept=".pdf,image/*" class="hidden" onchange="handleAntecedentesUpload(event)">
+                        </label>
+                    </div>
+                    
+                    <!-- Fotos de Seguridad Visual -->
+                    <div class="grid grid-cols-2 gap-3 pt-1">
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-300 mb-1">Foto de tu Rostro</label>
+                            <label for="reg-driver-face" class="flex flex-col items-center justify-center h-24 border-2 border-dashed border-slate-700 rounded-xl cursor-pointer bg-[#080c14] hover:border-emerald-500/50 overflow-hidden relative">
+                                <img id="preview-face-img" class="hidden w-full h-full object-cover" alt="Rostro">
+                                <div id="placeholder-face" class="text-center p-2">
+                                    <i class="fa-solid fa-user-tie text-slate-500 text-lg mb-1"></i>
+                                    <span class="block text-[10px] font-bold text-slate-400">Subir Selfie</span>
+                                </div>
+                                <input id="reg-driver-face" type="file" accept="image/*" class="hidden" onchange="processImageUpload(event, 'face')">
+                            </label>
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-300 mb-1">Foto del Auto (2022+)</label>
+                            <label for="reg-driver-car-photo" class="flex flex-col items-center justify-center h-24 border-2 border-dashed border-slate-700 rounded-xl cursor-pointer bg-[#080c14] hover:border-emerald-500/50 overflow-hidden relative">
+                                <img id="preview-car-img" class="hidden w-full h-full object-cover" alt="Auto">
+                                <div id="placeholder-car" class="text-center p-2">
+                                    <i class="fa-solid fa-car-side text-slate-500 text-lg mb-1"></i>
+                                    <span class="block text-[10px] font-bold text-slate-400">Subir Auto</span>
+                                </div>
+                                <input id="reg-driver-car-photo" type="file" accept="image/*" class="hidden" onchange="processImageUpload(event, 'car')">
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Checkbox Obligatorio de Aceptación del Reglamento -->
+                    <div class="flex items-start space-x-2.5 bg-[#080c14] p-3 rounded-xl border border-slate-800">
+                        <input type="checkbox" id="accept-terms-checkbox" class="mt-0.5 w-4 h-4 accent-emerald-500 rounded cursor-pointer shrink-0">
+                        <label for="accept-terms-checkbox" class="text-[11px] text-slate-300 leading-snug">
+                            Declaro ser <strong>dueño o familiar directo</strong> de un vehículo <strong>2022 o superior</strong>, mi Certificado de Antecedentes es auténtico y acepto el <button type="button" onclick="openTermsModal()" class="text-sky-400 underline font-bold">Reglamento Operativo y Condiciones</button>.
+                        </label>
+                    </div>
+
+                    <button onclick="registerDriver()" class="w-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black py-3.5 px-4 rounded-2xl shadow-lg shadow-emerald-500/20 transition-all text-sm">
+                        Crear mi Tarjeta VIP y Generar QR
+                    </button>
+                </div>
+            </div>
+
+            <!-- PANEL DEL CHOFER REGISTRADO -->
+            <div id="driver-dashboard-box" class="hidden space-y-4">
+
+                <!-- Aviso Etapa 0: Modo Entrenamiento y Reservas Propias Activo -->
+                <div class="bg-sky-950/50 border border-sky-400/40 rounded-2xl p-3.5 flex items-start space-x-3">
+                    <div class="w-8 h-8 rounded-xl bg-sky-500/20 text-sky-400 flex items-center justify-center shrink-0 mt-0.5">
+                        <i class="fa-solid fa-flask"></i>
+                    </div>
+                    <div class="text-xs">
+                        <span class="font-black text-sky-300 block">Modo Entrenamiento y Reservas Propias Activo (Etapa 0)</span>
+                        <p class="text-[11px] text-slate-300 leading-snug mt-0.5">
+                            La app ya está 100% operativa: podés <button onclick="switchRole('passenger')" class="underline font-bold text-white">simular pedidos de prueba</button> o empezar hoy mismo a pasar tus <strong>clientes particulares y reservas a Ezeiza/Aeroparque</strong> con tu Tarjeta VIP.
+                        </p>
+                    </div>
+                </div>
+                
+                <!-- Tarjeta de Identidad y Billetera Prepaga -->
+                <div class="bg-[#11192b] text-white rounded-3xl p-5 shadow-xl border border-slate-800">
+                    <div class="flex justify-between items-start">
+                        <div class="flex items-center space-x-3">
+                            <img id="drv-avatar-img" src="https://placehold.co/100x100/10b981/ffffff?text=Chofer" alt="Chofer" class="w-12 h-12 rounded-full object-cover border-2 border-amber-400 shrink-0">
+                            <div>
+                                <div class="flex items-center space-x-1.5">
+                                    <span id="drv-badge-code" class="text-xs text-emerald-400 font-mono font-bold uppercase tracking-wider">SOCIO: ---</span>
+                                    <span class="bg-amber-400/20 text-amber-300 border border-amber-400/40 text-[9px] font-extrabold px-1.5 py-0.5 rounded uppercase"><i class="fa-solid fa-crown mr-0.5"></i>Fundador 12%</span>
+                                </div>
+                                <h2 id="drv-display-name" class="text-lg font-black leading-tight mt-0.5">---</h2>
+                                <p id="drv-display-car" class="text-xs text-slate-400">---</p>
+                                <span id="drv-ownership-badge" class="inline-flex items-center text-[10px] text-sky-300 font-bold mt-1">
+                                    <i class="fa-solid fa-file-shield mr-1"></i> Dueño/Familiar Directo • Flota 2022+
+                                </span>
+                            </div>
+                        </div>
+                        <button onclick="previewMyVipCard()" class="bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/30 text-[10px] font-extrabold px-2.5 py-1.5 rounded-xl shrink-0 transition-all">
+                            <i class="fa-solid fa-id-badge mr-1"></i>Ver mi Tarjeta VIP
+                        </button>
+                    </div>
+
+                    <!-- Meta de Permanencia como Socio Fundador (Primeros 15 Días) -->
+                    <div class="mt-4 bg-[#080c14] border border-amber-500/30 rounded-2xl p-3.5 space-y-2">
+                        <div class="flex items-center justify-between">
+                            <span class="text-[11px] font-extrabold text-amber-400"><i class="fa-solid fa-hourglass-half mr-1"></i> Meta Fundador (Primeros 15 días)</span>
+                            <span id="founder-days-left" class="text-[10px] bg-amber-500/20 text-amber-300 px-2 py-0.5 rounded-full font-bold">15 días restantes</span>
+                        </div>
+                        <p class="text-[10px] text-slate-400">Cumplí <strong>1 de las 2 metas</strong> para blindar tu 12% vitalicio:</p>
+                        <div class="grid grid-cols-2 gap-2 text-xs">
+                            <div class="bg-[#11192b] p-2 rounded-xl border border-slate-800 flex justify-between items-center">
+                                <span class="text-[11px] text-slate-300">Clientes QR:</span>
+                                <span id="goal-clients-count" class="font-black text-emerald-400">0 / 5</span>
+                            </div>
+                            <div class="bg-[#11192b] p-2 rounded-xl border border-slate-800 flex justify-between items-center">
+                                <span class="text-[11px] text-slate-300">Colegas sumados:</span>
+                                <span id="goal-drivers-count" class="font-black text-sky-400">0 / 2</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Saldo Prepago y Regalías Directas 12% -->
+                    <div class="grid grid-cols-2 gap-3 mt-3 pt-3 border-t border-slate-800">
+                        <div class="bg-[#080c14] p-3 rounded-2xl border border-slate-800">
+                            <span class="text-[11px] text-slate-400 block">Saldo Prepago</span>
+                            <span id="driver-wallet-balance" class="text-xl font-black text-white mt-0.5 block">$10.000</span>
+                            <button onclick="topUpWallet()" class="mt-2 text-[11px] bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold px-2.5 py-1.5 rounded-xl transition-colors w-full">
+                                + Recargar $5.000
+                            </button>
+                        </div>
+                        <div class="bg-[#080c14] p-3 rounded-2xl border border-slate-800">
+                            <span class="text-[11px] text-slate-400 block">Regalías Directas (12%)</span>
+                            <span id="driver-passive-earnings" class="text-xl font-black text-emerald-400 mt-0.5 block">$0</span>
+                            <span class="mt-2 text-[10px] text-slate-400 block leading-tight">Cobro inmediato por viaje</span>
+                        </div>
+                    </div>
+
+                    <!-- Check-in GPS "Entre Viaje y Viaje" -->
+                    <div class="mt-3 pt-3 border-t border-slate-800 flex items-center justify-between gap-2">
+                        <div class="flex items-center space-x-2">
+                            <span id="gps-radar-dot" class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
+                            <div>
+                                <span id="gps-status-label" class="text-xs font-bold text-slate-200 block">Radar Entre Viajes: En espera</span>
+                                <span id="gps-coords-label" class="text-[10px] text-slate-400 block">Tocá al bajar un pasajero para ver distancia</span>
+                            </div>
+                        </div>
+                        <button onclick="toggleDriverGPS()" id="btn-toggle-gps" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-[11px] px-3 py-1.5 rounded-xl shrink-0 transition-all">
+                            <i class="fa-solid fa-location-crosshairs mr-1"></i> Actualizar GPS
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Check-in de Zona + Alertas en Segundo Plano (Mientras usás Uber/DiDi) -->
+                <div class="bg-[#11192b] text-white rounded-3xl p-4 border border-sky-500/30 space-y-2.5">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-extrabold text-sky-400"><i class="fa-solid fa-bell-concierge mr-1"></i> Alertas en 2° Plano (Mientras usás Uber/DiDi)</span>
+                        <span id="zone-alert-status" class="text-[10px] bg-slate-800 text-slate-300 px-2 py-0.5 rounded-full">Configurar</span>
+                    </div>
+                    <p class="text-[11px] text-slate-400 leading-snug">
+                        Elegí tu zona habitual para que te suene aviso por <strong class="text-white">Telegram / WhatsApp</strong> aunque tengas la pantalla bloqueada o estés en otra app:
+                    </p>
+                    <div class="flex space-x-2">
+                        <select id="driver-habitual-zone" class="flex-1 bg-[#080c14] border border-slate-700 rounded-xl px-2.5 py-2 text-xs text-white focus:outline-none focus:border-sky-400">
+                            <option value="CABA Norte (Palermo / Belgrano / Núñez)">CABA Norte (Palermo / Belgrano)</option>
+                            <option value="CABA Centro (Recoleta / Microcentro / P. Madero)">CABA Centro / Recoleta</option>
+                            <option value="CABA Oeste / Sur (Caballito / Flores / Barracas)">CABA Oeste / Sur</option>
+                            <option value="Zona Norte AMBA (V. López / San Isidro / Tigre)">Zona Norte AMBA</option>
+                            <option value="Zona Oeste AMBA (Ramos / Morón / Castelar)">Zona Oeste AMBA</option>
+                            <option value="Zona Sur AMBA (Avellaneda / Lanús / Quilmes)">Zona Sur AMBA</option>
+                            <option value="Aeropuertos (Ezeiza / Aeroparque)">Aeropuertos (Ezeiza / Aeroparque)</option>
+                        </select>
+                        <button onclick="saveZoneAlerts()" class="bg-sky-500 hover:bg-sky-400 text-slate-950 font-black text-xs px-3 py-2 rounded-xl shrink-0">
+                            Activar
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Sub-navegación del Chofer -->
+                <div class="grid grid-cols-2 gap-2">
+                    <button onclick="switchDriverTab('trips')" id="tab-driver-trips" class="py-2.5 px-3 rounded-xl text-xs font-extrabold bg-emerald-500 text-slate-950 shadow-sm">
+                        <i class="fa-solid fa-bell mr-1.5"></i> Viajes y Regresos (<span id="live-rides-count">0</span>)
+                    </button>
+                    <button onclick="switchDriverTab('qr')" id="tab-driver-qr" class="py-2.5 px-3 rounded-xl text-xs font-bold bg-[#11192b] text-slate-300 border border-slate-800">
+                        <i class="fa-solid fa-qrcode mr-1.5 text-emerald-400"></i> Tarjeta VIP y QRs
+                    </button>
+                </div>
+
+                <!-- Acceso Directo a Comunidad VIP de Socios Fundadores -->
+                <div class="bg-gradient-to-r from-amber-500 to-amber-400 text-slate-950 p-3.5 rounded-2xl shadow-lg flex items-center justify-between gap-2">
+                    <div class="text-xs">
+                        <span class="font-black block"><i class="fa-brands fa-whatsapp mr-1"></i> Grupo VIP Socios Fundadores 🇦🇷</span>
+                        <span class="text-[11px] font-semibold leading-tight block">Seguí el avance de la flota (100 ➔ 500 ➔ 1.000 autos).</span>
+                    </div>
+                    <a href="https://wa.me/5491100000000?text=Hola!%20Ya%20me%20registr%C3%A9%20como%20Socio%20Fundador%20en%20FlotaRed%20y%20quiero%20entrar%20al%20Grupo%20VIP." target="_blank" class="bg-slate-950 text-amber-300 font-black text-[11px] px-3 py-2 rounded-xl shrink-0 shadow">
+                        Unirme
+                    </a>
+                </div>
+
+                <!-- Sello de Calidad de Agencia -->
+                <div class="bg-[#11192b] rounded-2xl p-3.5 border border-slate-800 flex items-center justify-between">
+                    <div class="flex items-center space-x-2.5">
+                        <div class="w-9 h-9 rounded-xl bg-sky-500/15 text-sky-400 border border-sky-500/30 flex items-center justify-center text-base shrink-0">
+                            <i class="fa-solid fa-award"></i>
+                        </div>
+                        <div>
+                            <span class="text-xs font-extrabold text-white block">Sello "Unidad Inspeccionada"</span>
+                            <span id="inspection-status-text" class="text-[11px] text-amber-400 font-semibold">Pendiente (Videollamada 1 min: VTV + A/A)</span>
+                        </div>
+                    </div>
+                    <button onclick="requestQualityBadge()" id="btn-verify-car" class="bg-sky-500 hover:bg-sky-400 text-slate-950 text-[11px] font-black px-3 py-1.5 rounded-xl shrink-0">
+                        Validar
+                    </button>
+                </div>
+
+                <!-- TAB A: VIAJES EN VIVO Y MODO VUELTA A CASA -->
+                <div id="driver-panel-trips" class="space-y-3">
+                    
+                    <!-- Modo Vuelta a Casa -->
+                    <div class="bg-[#11192b] text-white rounded-3xl p-4 border border-slate-800 space-y-2.5">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-extrabold text-emerald-400"><i class="fa-solid fa-house-chimney-user mr-1"></i> Modo "Vuelta a Casa" (Sin volver vacío)</span>
+                            <span id="return-mode-badge" class="text-[10px] bg-slate-800 text-slate-400 px-2 py-0.5 rounded-full">Inactivo</span>
+                        </div>
+                        <div class="grid grid-cols-2 gap-2">
+                            <input type="text" id="return-from" placeholder="Estoy en (Ej: Pilar)" class="bg-[#080c14] border border-slate-700 rounded-xl px-2.5 py-2 text-xs text-white placeholder-slate-500">
+                            <input type="text" id="return-to" placeholder="Vuelvo a (Ej: Avellaneda 18hs)" class="bg-[#080c14] border border-slate-700 rounded-xl px-2.5 py-2 text-xs text-white placeholder-slate-500">
+                        </div>
+                        <button onclick="publishReturnRoute()" class="w-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black py-2 rounded-xl text-xs transition-colors">
+                            Avisar mi Regreso a toda la Red
+                        </button>
+                    </div>
+
+                    <div class="bg-emerald-950/30 border border-emerald-500/30 rounded-2xl p-3 text-xs text-emerald-300 flex items-center justify-between">
+                        <span><i class="fa-solid fa-satellite-dish mr-1.5 animate-pulse text-emerald-400"></i> Pedidos ordenados por cercanía GPS</span>
+                        <button onclick="switchRole('passenger')" class="underline font-bold text-white">Probar pedir uno</button>
+                    </div>
+
+                    <div id="live-rides-container" class="space-y-3">
+                        <div class="bg-[#11192b] rounded-3xl p-6 text-center border border-slate-800 text-xs text-slate-400">
+                            No hay viajes pendientes en este momento. Probá ir a la pestaña <strong class="text-white">"Pedir"</strong> para simular un pasajero.
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TAB B: MI TARJETA VIP, QR PERSONALIZADO Y LINKS REALES -->
+                <div id="driver-panel-qr" class="hidden space-y-4">
+                    <div class="bg-[#11192b] rounded-3xl p-5 shadow-xl border border-slate-800 text-center space-y-3">
+                        <span class="inline-block bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 text-xs font-bold px-3 py-1 rounded-full">
+                            1. Tu Tarjeta VIP y QR para Pasajeros
+                        </span>
+                        <h3 class="text-base font-black text-white">Mostrá este QR a tus pasajeros</h3>
+                        <p class="text-xs text-slate-400">Al escanearlo ven tu <strong class="text-white">Tarjeta VIP con tu foto y auto</strong>, viajan 5% OFF y vos cobrás <strong class="text-emerald-400">12% directo al instante</strong> cuando viajan con otro colega (<strong id="qr-code-label" class="text-white">---</strong>).</p>
+                        
+                        <div class="flex justify-center py-2">
+                            <div class="p-3 bg-white border-4 border-emerald-500 rounded-2xl shadow-lg inline-block">
+                                <div id="qrcode-passenger"></div>
+                            </div>
+                        </div>
+
+                        <div class="space-y-2 pt-2 text-left">
+                            <label class="block text-[11px] font-bold text-slate-300">Tu Link directo a tu Tarjeta VIP (5% OFF):</label>
+                            <div class="flex space-x-2">
+                                <input type="text" readonly id="driver-passenger-link" class="w-full bg-[#080c14] text-emerald-300 text-xs px-3 py-2 rounded-xl border border-slate-700 font-mono">
+                                <button onclick="copyText('driver-passenger-link', '¡Link de tu Tarjeta VIP copiado!')" class="bg-slate-800 hover:bg-slate-700 text-white px-3 py-2 rounded-xl text-xs font-bold shrink-0">Copiar</button>
+                            </div>
+                            <div class="grid grid-cols-2 gap-2 pt-1">
+                                <button onclick="previewMyVipCard()" class="bg-slate-800 hover:bg-slate-700 text-white font-bold py-2.5 px-3 rounded-xl text-xs transition-colors">
+                                    <i class="fa-solid fa-eye mr-1 text-emerald-400"></i> Vista Previa VIP
+                                </button>
+                                <button onclick="shareWhatsAppPassenger()" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black py-2.5 px-3 rounded-xl text-xs transition-colors">
+                                    <i class="fa-brands fa-whatsapp mr-1"></i> Enviar por WA
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- QR de Mostrador para Comercios, Hoteles y Consultorios -->
+                    <div class="bg-[#11192b] rounded-3xl p-5 border border-sky-500/30 space-y-3">
+                        <div class="flex items-center justify-between">
+                            <span class="bg-sky-500 text-slate-950 text-[10px] font-black uppercase px-2.5 py-0.5 rounded-full">2. Cuentas Corrientes / Mostrador</span>
+                            <i class="fa-solid fa-store text-sky-400"></i>
+                        </div>
+                        <h3 class="text-sm font-black text-white">QR para Comercios, Hoteles y Consultorios</h3>
+                        <p class="text-xs text-slate-300 leading-relaxed">
+                            Dejá este link/QR en la recepción de un hotel, clínica o kiosco amigo de tu barrio. Cada viaje pedido desde ahí te acredita el <strong class="text-sky-400">12% directo en el acto</strong>.
+                        </p>
+                        <div class="flex space-x-2">
+                            <input type="text" readonly id="driver-commerce-link" class="w-full bg-[#080c14] text-sky-300 text-xs px-3 py-2 rounded-xl border border-slate-700 font-mono">
+                            <button onclick="copyText('driver-commerce-link', '¡Link de Mostrador Comercial copiado!')" class="bg-sky-500 text-slate-950 px-3 py-2 rounded-xl text-xs font-black shrink-0">Copiar</button>
+                        </div>
+                    </div>
+
+                    <!-- Link para invitar colegas en el GNC -->
+                    <div class="bg-[#11192b] rounded-3xl p-5 border border-amber-500/30 space-y-3">
+                        <h3 class="text-sm font-black text-amber-400"><i class="fa-solid fa-users mr-1"></i> 3. Invitá Colegas en el GNC (2% por viaje)</h3>
+                        <p class="text-xs text-slate-300">Compartiles este enlace para sumar dueños o familiares directos con autos 2022+ hacia la meta de 1.000 fundadores argentinos. Cobrás el 2% directo de todos sus viajes.</p>
+                        <div class="flex space-x-2">
+                            <input type="text" readonly id="driver-recruit-link" class="w-full bg-[#080c14] text-amber-300 text-xs px-3 py-2 rounded-xl border border-slate-700 font-mono">
+                            <button onclick="copyText('driver-recruit-link', '¡Link para colegas copiado!')" class="bg-amber-400 text-slate-950 px-3 py-2 rounded-xl text-xs font-black shrink-0">Copiar</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Enlace permanente al Reglamento en el panel -->
+                <div class="text-center pt-1 pb-4">
+                    <button onclick="openTermsModal()" class="text-[11px] text-slate-400 hover:text-sky-400 underline">
+                        <i class="fa-solid fa-scale-balanced mr-1"></i> Consultar Reglamento Operativo y Condiciones
+                    </button>
+                </div>
+
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ========================================================= -->
+    <!-- LÓGICA DE FIREBASE FIRESTORE EN TIEMPO REAL               -->
+    <!-- ========================================================= -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, getDoc, setDoc, updateDoc, addDoc, onSnapshot, collection, query, where, getDocs } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'flotared-caba-amba';
+        let db = null;
+        let auth = null;
+        let currentUser = null;
+        let currentDriverProfile = null;
+        let currentTripType = 'now';
+        let uploadedFaceBase64 = '';
+        let uploadedCarBase64 = '';
+        let uploadedAntecedentesName = '';
+        let driverLocation = null;
+        let gpsWatchId = null;
+
+        const urlParams = new URLSearchParams(window.location.search);
+        let activeRefCode = urlParams.get('ref') || 'FUNDADOR-01';
+        document.getElementById('active-ref-code').textContent = activeRefCode;
+
+        window.openTermsModal = function() {
+            document.getElementById('modal-terms').classList.remove('hidden');
+        };
+
+        window.closeTermsModal = function() {
+            document.getElementById('modal-terms').classList.add('hidden');
+        };
+
+        window.acceptTermsFromModal = function() {
+            const cb = document.getElementById('accept-terms-checkbox');
+            if (cb) cb.checked = true;
+            closeTermsModal();
+            showToast('Reglamento aceptado.');
+        };
+
+        window.showToast = function(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const bgColor = type === 'error' ? 'bg-rose-600' : (type === 'warning' ? 'bg-amber-500 text-slate-950' : 'bg-slate-900 border border-emerald-500/50');
+            toast.className = `${bgColor} text-white px-4 py-3 rounded-xl shadow-2xl text-xs font-semibold flex items-center justify-between mb-2 toast-enter pointer-events-auto`;
+            toast.innerHTML = `<span>${message}</span>`;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transition = 'opacity 0.3s';
+                setTimeout(() => toast.remove(), 300);
+            }, 3500);
+        };
+
+        async function loadVipDriverCard(code) {
+            document.getElementById('active-ref-code').textContent = code;
+            if (currentDriverProfile && currentDriverProfile.partnerCode === code) {
+                document.getElementById('vip-driver-name').textContent = currentDriverProfile.name;
+                document.getElementById('vip-driver-car').textContent = `${currentDriverProfile.car} (${currentDriverProfile.carYear || '2022+'}) • ${currentDriverProfile.ownership || 'Dueño/Familiar'}`;
+                if (currentDriverProfile.facePhoto) document.getElementById('vip-driver-face').src = currentDriverProfile.facePhoto;
+                if (currentDriverProfile.carPhoto) {
+                    const carImg = document.getElementById('vip-driver-car-photo');
+                    carImg.src = currentDriverProfile.carPhoto;
+                    carImg.classList.remove('hidden');
+                }
+                return;
+            }
+            if (!db) return;
+            try {
+                const driversCol = collection(db, 'artifacts', appId, 'public', 'data', 'drivers');
+                const q = query(driversCol, where('partnerCode', '==', code));
+                const snap = await getDocs(q);
+                if (!snap.empty) {
+                    const data = snap.docs[0].data();
+                    document.getElementById('vip-driver-name').textContent = data.name || 'Conductor Verificado';
+                    document.getElementById('vip-driver-car').textContent = `${data.car || 'Unidad Habilitada'} (${data.carYear || '2022+'}) • ${data.ownership || 'Dueño/Familiar'}`;
+                    if (data.facePhoto) document.getElementById('vip-driver-face').src = data.facePhoto;
+                    if (data.carPhoto) {
+                        const carImg = document.getElementById('vip-driver-car-photo');
+                        carImg.src = data.carPhoto;
+                        carImg.classList.remove('hidden');
+                    }
+                }
+            } catch (err) {
+                console.error("Error cargando Tarjeta VIP:", err);
+            }
+        }
+
+        window.previewMyVipCard = function() {
+            if (!currentDriverProfile) return;
+            activeRefCode = currentDriverProfile.partnerCode;
+            loadVipDriverCard(activeRefCode);
+            switchRole('passenger');
+            showToast('Así ven tus pasajeros tu Tarjeta VIP al escanear tu QR.');
+        };
+
+        window.updateIncomeCalculator = function() {
+            const passengers = parseInt(document.getElementById('calc-passengers').value, 10);
+            const tripsPerMonth = parseInt(document.getElementById('calc-trips').value, 10);
+            const referredDrivers = parseInt(document.getElementById('calc-drivers').value, 10);
+
+            document.getElementById('calc-val-passengers').textContent = `${passengers} pasajeros`;
+            document.getElementById('calc-val-trips').textContent = `${tripsPerMonth} viajes/mes`;
+            document.getElementById('calc-val-drivers').textContent = `${referredDrivers} colegas`;
+
+            const ticketPromedio = 9500;
+            const totalClientTrips = passengers * tripsPerMonth;
+            const passiveFromClients = Math.round(totalClientTrips * ticketPromedio * 0.12);
+            
+            const avgTripsPerDriver = 200;
+            const passiveFromDrivers = Math.round(referredDrivers * avgTripsPerDriver * ticketPromedio * 0.02);
+
+            const totalMonthly = passiveFromClients + passiveFromDrivers;
+            const totalAnnual = totalMonthly * 12;
+
+            document.getElementById('calc-total-client-trips').textContent = totalClientTrips.toLocaleString('es-AR');
+            document.getElementById('calc-passive-clients').textContent = '$' + passiveFromClients.toLocaleString('es-AR');
+            document.getElementById('calc-passive-drivers').textContent = '$' + passiveFromDrivers.toLocaleString('es-AR');
+            document.getElementById('calc-monthly-total').textContent = '+$' + totalMonthly.toLocaleString('es-AR') + ' / mes';
+            document.getElementById('calc-annual-total').textContent = '$' + totalAnnual.toLocaleString('es-AR') + ' / año';
+        };
+
+        window.sendDriverInviteWA = function() {
+            const baseUrl = 'https://flotared.com/';
+            const myCode = currentDriverProfile ? currentDriverProfile.partnerCode : activeRefCode;
+            const inviteUrl = `${baseUrl}?ref=${myCode}`;
+            const rawText = document.getElementById('speech-wa-driver').value;
+            const fullMessage = `${rawText} ${inviteUrl}`;
+            window.open(`https://wa.me/?text=${encodeURIComponent(fullMessage)}`, '_blank');
+        };
+
+        window.handleAntecedentesUpload = function(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            uploadedAntecedentesName = file.name;
+            document.getElementById('antecedentes-filename').textContent = `✓ ${file.name}`;
+            document.getElementById('antecedentes-icon').className = "fa-solid fa-circle-check text-emerald-400 text-lg shrink-0";
+            showToast('Certificado de Antecedentes Penales adjuntado.');
+        };
+
+        window.processImageUpload = function(event, type) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const img = new Image();
+                img.onload = function() {
+                    const canvas = document.createElement('canvas');
+                    const maxSize = 260;
+                    let width = img.width;
+                    let height = img.height;
+
+                    if (width > height) {
+                        if (width > maxSize) {
+                            height *= maxSize / width;
+                            width = maxSize;
+                        }
+                    } else {
+                        if (height > maxSize) {
+                            width *= maxSize / height;
+                            height = maxSize;
+                        }
+                    }
+
+                    canvas.width = width;
+                    canvas.height = height;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, width, height);
+                    const compressedDataUrl = canvas.toDataURL('image/jpeg', 0.72);
+
+                    if (type === 'face') {
+                        uploadedFaceBase64 = compressedDataUrl;
+                        const prev = document.getElementById('preview-face-img');
+                        prev.src = compressedDataUrl;
+                        prev.classList.remove('hidden');
+                        document.getElementById('placeholder-face').classList.add('hidden');
+                    } else {
+                        uploadedCarBase64 = compressedDataUrl;
+                        const prev = document.getElementById('preview-car-img');
+                        prev.src = compressedDataUrl;
+                        prev.classList.remove('hidden');
+                        document.getElementById('placeholder-car').classList.add('hidden');
+                    }
+                    showToast('Foto cargada correctamente.');
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        };
+
+        window.registerDriver = async function() {
+            const name = document.getElementById('reg-driver-name').value.trim();
+            const ownership = document.getElementById('reg-driver-ownership').value;
+            const car = document.getElementById('reg-driver-car').value.trim();
+            const carYear = parseInt(document.getElementById('reg-driver-year').value, 10);
+            const phone = document.getElementById('reg-driver-phone').value.trim();
+            const acceptedTerms = document.getElementById('accept-terms-checkbox').checked;
+
+            if (!name || !car || !phone) {
+                showToast('Completá tu nombre, vehículo y WhatsApp para activar tu cuenta.', 'error');
+                return;
+            }
+            if (isNaN(carYear) || carYear < 2022) {
+                showToast('Solo se admiten vehículos modelo 2022 en adelante.', 'error');
+                return;
+            }
+            if (!uploadedAntecedentesName) {
+                showToast('Debés adjuntar tu Certificado de Antecedentes Penales vigente.', 'warning');
+                return;
+            }
+            if (!acceptedTerms) {
+                showToast('Debés aceptar el Reglamento Operativo y Condiciones de Uso.', 'warning');
+                return;
+            }
+
+            const cleanPrefix = name.split(' ')[0].toUpperCase().replace(/[^A-Z]/g, '').slice(0, 6) || 'SOCIO';
+            const randomNum = Math.floor(10 + Math.random() * 89);
+            const partnerCode = `${cleanPrefix}-${randomNum}`;
+
+            const newProfile = {
+                name,
+                ownership,
+                car,
+                carYear,
+                phone,
+                antecedentesFile: uploadedAntecedentesName,
+                facePhoto: uploadedFaceBase64 || 'https://placehold.co/200x200/0f172a/10b981?text=Chofer',
+                carPhoto: uploadedCarBase64 || 'https://placehold.co/300x200/1e293b/10b981?text=Auto+2022+',
+                partnerCode,
+                isFounder: true,
+                acceptedTerms: true,
+                referredByDriver: activeRefCode,
+                walletBalance: 10000,
+                passiveEarnings: 0,
+                createdAt: Date.now()
+            };
+
+            if (db && currentUser) {
+                try {
+                    const driverRef = doc(db, 'artifacts', appId, 'public', 'data', 'drivers', currentUser.uid);
+                    await setDoc(driverRef, newProfile);
+                    currentDriverProfile = { id: currentUser.uid, ...newProfile };
+                    renderDriverDashboard();
+                    showToast('¡Tarjeta VIP creada y Cupo Fundador asegurado!');
+                } catch (e) {
+                    showToast('Error al guardar en base de datos.', 'error');
+                }
+            } else {
+                currentDriverProfile = { id: 'local-user', ...newProfile };
+                renderDriverDashboard();
+                showToast('Cupo Fundador activado.');
+            }
+        };
+
+        function updateFounderGoalsTracker(referredClientsCount = 0, referredDriversCount = 0) {
+            if (!currentDriverProfile) return;
+            const createdAt = currentDriverProfile.createdAt || Date.now();
+            const elapsedDays = Math.floor((Date.now() - createdAt) / (1000 * 60 * 60 * 24));
+            const daysLeft = Math.max(0, 15 - elapsedDays);
+
+            const daysLabel = document.getElementById('founder-days-left');
+            const clientsEl = document.getElementById('goal-clients-count');
+            const driversEl = document.getElementById('goal-drivers-count');
+
+            if (referredClientsCount >= 5 || referredDriversCount >= 2) {
+                daysLabel.textContent = "✓ Meta Cumplida (12% Blindado)";
+                daysLabel.className = "text-[10px] bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 px-2 py-0.5 rounded-full font-bold";
+            } else {
+                daysLabel.textContent = `${daysLeft} días restantes`;
+            }
+            if (clientsEl) clientsEl.textContent = `${referredClientsCount} / 5`;
+            if (driversEl) driversEl.textContent = `${referredDriversCount} / 2`;
+        }
+
+        function renderDriverDashboard() {
+            if (!currentDriverProfile) return;
+            document.getElementById('driver-register-box').classList.add('hidden');
+            document.getElementById('driver-dashboard-box').classList.remove('hidden');
+
+            document.getElementById('drv-avatar-img').src = currentDriverProfile.facePhoto || 'https://placehold.co/100x100/10b981/ffffff?text=Chofer';
+            document.getElementById('drv-badge-code').textContent = `SOCIO: ${currentDriverProfile.partnerCode}`;
+            document.getElementById('drv-display-name').textContent = currentDriverProfile.name;
+            document.getElementById('drv-display-car').textContent = `${currentDriverProfile.car} (${currentDriverProfile.carYear || '2022+'}) • WA: ${currentDriverProfile.phone}`;
+            document.getElementById('drv-ownership-badge').innerHTML = `<i class="fa-solid fa-file-shield mr-1"></i> ${currentDriverProfile.ownership || 'Dueño/Familiar Directo'} • Flota 2022+`;
+            document.getElementById('driver-wallet-balance').textContent = '$' + (currentDriverProfile.walletBalance || 0).toLocaleString('es-AR');
+            document.getElementById('driver-passive-earnings').textContent = '$' + (currentDriverProfile.passiveEarnings || 0).toLocaleString('es-AR');
+            document.getElementById('qr-code-label').textContent = currentDriverProfile.partnerCode;
+
+            updateFounderGoalsTracker(0, 0);
+
+            const baseUrl = 'https://flotared.com/';
+            const personalUrl = `${baseUrl}?ref=${currentDriverProfile.partnerCode}`;
+            const commerceUrl = `${baseUrl}?ref=${currentDriverProfile.partnerCode}&tipo=mostrador`;
+            
+            document.getElementById('driver-passenger-link').value = personalUrl;
+            document.getElementById('driver-commerce-link').value = commerceUrl;
+            document.getElementById('driver-recruit-link').value = personalUrl;
+
+            const qrContainer = document.getElementById('qrcode-passenger');
+            qrContainer.innerHTML = '';
+            new QRCode(qrContainer, {
+                text: personalUrl,
+                width: 150,
+                height: 150,
+                colorDark: "#0f172a",
+                colorLight: "#ffffff",
+                correctLevel: QRCode.CorrectLevel.H
+            });
+        }
+
+        window.saveZoneAlerts = async function() {
+            const zone = document.getElementById('driver-habitual-zone').value;
+            const statusBadge = document.getElementById('zone-alert-status');
+            statusBadge.textContent = "✓ Activo";
+            statusBadge.className = "text-[10px] bg-sky-500/20 text-sky-300 border border-sky-400/40 px-2 py-0.5 rounded-full font-bold";
+            if (currentDriverProfile) {
+                currentDriverProfile.habitualZone = zone;
+                if (db && currentUser) {
+                    const driverRef = doc(db, 'artifacts', appId, 'public', 'data', 'drivers', currentUser.uid);
+                    await updateDoc(driverRef, { habitualZone: zone }).catch(() => {});
+                }
+            }
+            showToast(`Alertas en 2° plano activadas para ${zone}.`);
+        };
+
+        window.requestQualityBadge = async function() {
+            const statusEl = document.getElementById('inspection-status-text');
+            const btnEl = document.getElementById('btn-verify-car');
+            statusEl.textContent = "✓ Unidad 2022+ Verificada (Dueño/Familiar + Antecedentes + VTV)";
+            statusEl.className = "text-[11px] text-emerald-400 font-bold";
+            btnEl.textContent = "Activa";
+            btnEl.className = "bg-emerald-500 text-slate-950 text-[11px] font-black px-3 py-1.5 rounded-xl shrink-0";
+            if (currentDriverProfile) {
+                currentDriverProfile.verifiedQuality = true;
+                if (db && currentUser) {
+                    const driverRef = doc(db, 'artifacts', appId, 'public', 'data', 'drivers', currentUser.uid);
+                    await updateDoc(driverRef, { verifiedQuality: true });
+                }
+            }
+            showToast('¡Sello "Unidad Inspeccionada" activado en tu Tarjeta VIP!');
+        };
+
+        window.publishReturnRoute = function() {
+            const fromZone = document.getElementById('return-from').value.trim();
+            const toZone = document.getElementById('return-to').value.trim();
+            if (!fromZone || !toZone) {
+                showToast('Completá desde dónde y hacia dónde volvés.', 'error');
+                return;
+            }
+            const badge = document.getElementById('return-mode-badge');
+            badge.textContent = `Activo: ${fromZone} ➔ ${toZone}`;
+            badge.className = "text-[10px] bg-emerald-500/20 text-emerald-300 border border-emerald-400/40 px-2 py-0.5 rounded-full font-bold";
+            showToast(`¡Modo Vuelta a Casa publicado! Prioridad en viajes ${fromZone} ➔ ${toZone}.`);
+        };
+
+        window.toggleDriverGPS = function() {
+            const dot = document.getElementById('gps-radar-dot');
+            const label = document.getElementById('gps-status-label');
+            const coordsLabel = document.getElementById('gps-coords-label');
+            const btn = document.getElementById('btn-toggle-gps');
+
+            if (gpsWatchId !== null) {
+                navigator.geolocation.clearWatch(gpsWatchId);
+                gpsWatchId = null;
+                driverLocation = null;
+                dot.className = "w-2.5 h-2.5 rounded-full bg-slate-500";
+                label.textContent = "Radar Entre Viajes: Pausado";
+                coordsLabel.textContent = "Tocá al bajar un pasajero para ver distancia";
+                btn.innerHTML = '<i class="fa-solid fa-location-crosshairs mr-1"></i> Actualizar GPS';
+                btn.className = "bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-[11px] px-3 py-1.5 rounded-xl shrink-0 transition-all";
+                showToast('Radar GPS pausado.');
+                return;
+            }
+
+            if (!navigator.geolocation) {
+                driverLocation = { lat: -34.6037, lng: -58.3816 };
+                dot.className = "w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping";
+                label.textContent = "Radar Entre Viajes: Activo (CABA)";
+                coordsLabel.textContent = "Posición actualizada para despacho cercano";
+                btn.textContent = "En Línea";
+                return;
+            }
+
+            label.textContent = "Obteniendo señal satélite...";
+            gpsWatchId = navigator.geolocation.watchPosition(
+                async (pos) => {
+                    driverLocation = {
+                        lat: pos.coords.latitude,
+                        lng: pos.coords.longitude
+                    };
+                    dot.className = "w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse";
+                    label.textContent = "Radar Entre Viajes: Activo";
+                    coordsLabel.textContent = `Lat: ${driverLocation.lat.toFixed(4)}, Lng: ${driverLocation.lng.toFixed(4)}`;
+                    btn.innerHTML = '<i class="fa-solid fa-tower-broadcast mr-1"></i> Actualizado';
+                    btn.className = "bg-slate-800 text-emerald-400 border border-emerald-500/40 font-extrabold text-[11px] px-3 py-1.5 rounded-xl shrink-0";
+
+                    if (db && currentUser && currentDriverProfile) {
+                        const driverRef = doc(db, 'artifacts', appId, 'public', 'data', 'drivers', currentUser.uid);
+                        await updateDoc(driverRef, {
+                            lat: driverLocation.lat,
+                            lng: driverLocation.lng,
+                            lastGpsUpdate: Date.now()
+                        }).catch(() => {});
+                    }
+                },
+                () => {
+                    driverLocation = { lat: -34.6037, lng: -58.3816 };
+                    dot.className = "w-2.5 h-2.5 rounded-full bg-emerald-400";
+                    label.textContent = "Radar Entre Viajes: Zona CABA/AMBA";
+                    coordsLabel.textContent = "Usando zona base";
+                    btn.textContent = "Activo";
+                },
+                { enableHighAccuracy: true, maximumAge: 10000 }
+            );
+            showToast('¡Ubicación GPS actualizada! Pedidos ordenados por distancia.');
+        };
+
+        function calculateDistanceKm(lat1, lon1, lat2, lon2) {
+            if (!lat1 || !lon1 || !lat2 || !lon2) return null;
+            const R = 6371;
+            const dLat = (lat2 - lat1) * Math.PI / 180;
+            const dLon = (lon2 - lon1) * Math.PI / 180;
+            const a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+                      Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+                      Math.sin(dLon / 2) * Math.sin(dLon / 2);
+            const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+            return +(R * c).toFixed(1);
+        }
+
+        function getPassengerCoords() {
+            return new Promise((resolve) => {
+                if (!navigator.geolocation) {
+                    resolve({ lat: -34.5889, lng: -58.4099 });
+                    return;
+                }
+                navigator.geolocation.getCurrentPosition(
+                    (pos) => resolve({ lat: pos.coords.latitude, lng: pos.coords.longitude }),
+                    () => resolve({ lat: -34.5889, lng: -58.4099 }),
+                    { timeout: 4000 }
+                );
+            });
+        }
+
+        window.calculateDiscount = function() {
+            const rawPrice = parseFloat(document.getElementById('app-price').value) || 0;
+            const savings = Math.round(rawPrice * 0.05);
+            const finalPrice = rawPrice - savings;
+
+            document.getElementById('display-original').textContent = '$' + rawPrice.toLocaleString('es-AR');
+            document.getElementById('display-savings').textContent = '-$' + savings.toLocaleString('es-AR');
+            document.getElementById('display-final').textContent = '$' + finalPrice.toLocaleString('es-AR');
+        };
+
+        window.submitRideRequest = async function() {
+            const rawPrice = parseFloat(document.getElementById('app-price').value);
+            const address = document.getElementById('pickup-address').value.trim();
+            const passengerContact = document.getElementById('passenger-phone').value.trim();
+
+            if (!rawPrice || rawPrice <= 0) {
+                showToast('Ingresá el monto que marca la captura de la app.', 'error');
+                return;
+            }
+            if (!address || !passengerContact) {
+                showToast('Completá la dirección y tu WhatsApp para enviarte el auto.', 'error');
+                return;
+            }
+
+            const btnSubmit = document.getElementById('btn-submit-ride');
+            btnSubmit.disabled = true;
+            btnSubmit.innerHTML = '<i class="fa-solid fa-location-dot fa-bounce mr-2"></i> Ubicando autos cercanos...';
+
+            const passengerCoords = await getPassengerCoords();
+            const finalPrice = rawPrice - Math.round(rawPrice * 0.05);
+            const isScheduled = currentTripType === 'schedule';
+            const scheduleInfo = !isScheduled
+                ? 'Inmediato'
+                : `Reserva: ${document.getElementById('trip-date').value} ${document.getElementById('trip-time').value}hs`;
+
+            const rideData = {
+                originalPrice: rawPrice,
+                finalPrice: finalPrice,
+                address: address,
+                passengerContact: passengerContact,
+                passengerLat: passengerCoords.lat,
+                passengerLng: passengerCoords.lng,
+                scheduleInfo: scheduleInfo,
+                isScheduled: isScheduled,
+                guaranteeDeposit: isScheduled ? 3000 : 0,
+                referredByCode: activeRefCode,
+                status: 'pending',
+                acceptedByName: '',
+                acceptedByCar: '',
+                acceptedByPhone: '',
+                acceptedByFace: '',
+                acceptedByCarPhoto: '',
+                createdAt: Date.now()
+            };
+
+            if (db && currentUser) {
+                try {
+                    const ridesCol = collection(db, 'artifacts', appId, 'public', 'data', 'rides');
+                    await addDoc(ridesCol, rideData);
+                    showToast('¡Pedido geolocalizado enviado a los autos más cercanos!');
+                    document.getElementById('pickup-address').value = '';
+                } catch (e) {
+                    showToast('No se pudo enviar el pedido.', 'error');
+                }
+            } else {
+                showToast('Pedido simulado enviado.');
+            }
+            btnSubmit.disabled = false;
+            btnSubmit.innerHTML = '<span>Solicitar Auto con 5% OFF</span><i class="fa-solid fa-paper-plane"></i>';
+        };
+
+        function listenToRides() {
+            if (!db || !currentUser) return;
+            const ridesCol = collection(db, 'artifacts', appId, 'public', 'data', 'rides');
+            
+            onSnapshot(ridesCol, (snapshot) => {
+                const rides = [];
+                snapshot.forEach(docSnap => {
+                    rides.push({ id: docSnap.id, ...docSnap.data() });
+                });
+                rides.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+                renderRidesLists(rides);
+
+                if (currentDriverProfile) {
+                    const uniqueClients = new Set(
+                        rides
+                            .filter(r => r.referredByCode === currentDriverProfile.partnerCode)
+                            .map(r => r.passengerContact)
+                    );
+                    const currentDriversCount = parseInt((document.getElementById('goal-drivers-count')?.textContent || '0').split('/')[0], 10) || 0;
+                    updateFounderGoalsTracker(uniqueClients.size, currentDriversCount);
+                }
+            }, (error) => {
+                console.error("Error escuchando viajes:", error);
+            });
+        }
+
+        function renderRidesLists(rides) {
+            const pendingRides = rides.filter(r => r.status === 'pending');
+            document.getElementById('live-rides-count').textContent = pendingRides.length;
+
+            const driverContainer = document.getElementById('live-rides-container');
+            if (rides.length === 0) {
+                driverContainer.innerHTML = `<div class="bg-[#11192b] rounded-3xl p-6 text-center border border-slate-800 text-xs text-slate-400">No hay pedidos todavía. Probá ir a <strong class="text-white">"Pedir"</strong> para generar uno de prueba.</div>`;
+            } else {
+                driverContainer.innerHTML = rides.slice(0, 10).map(ride => {
+                    const isOwnClient = currentDriverProfile && ride.referredByCode === currentDriverProfile.partnerCode;
+                    const feePercent = isOwnClient ? 8 : 20;
+                    const feeAmount = Math.round(ride.finalPrice * (feePercent / 100));
+                    const netEarnings = ride.finalPrice - feeAmount;
+
+                    const distKm = driverLocation
+                        ? calculateDistanceKm(driverLocation.lat, driverLocation.lng, ride.passengerLat, ride.passengerLng)
+                        : null;
+                    const etaMins = distKm !== null ? Math.max(2, Math.round(distKm * 2.5)) : null;
+
+                    if (ride.status === 'pending') {
+                        const guaranteeTag = ride.isScheduled
+                            ? `<span class="block text-[10px] text-sky-400 font-semibold mt-1"><i class="fa-solid fa-lock mr-1"></i>Reserva con Garantía de Cumplimiento ($3.000 congelados hasta retirar)</span>`
+                            : '';
+                        const gpsBadge = distKm !== null
+                            ? `<span class="inline-flex items-center bg-sky-500/20 text-sky-300 border border-sky-500/30 text-[10px] font-extrabold px-2 py-0.5 rounded-lg"><i class="fa-solid fa-location-arrow mr-1"></i>A ${distKm} km (~${etaMins} min)</span>`
+                            : `<span class="inline-flex items-center bg-slate-800 text-slate-400 text-[10px] font-semibold px-2 py-0.5 rounded-lg"><i class="fa-solid fa-location-crosshairs mr-1"></i>Actualizá GPS para ver distancia</span>`;
+                        return `
+                        <div class="bg-[#11192b] rounded-3xl p-4 shadow-lg border-2 ${isOwnClient ? 'border-emerald-500' : 'border-slate-800'} space-y-2.5">
+                            <div class="flex flex-wrap gap-1 justify-between items-center">
+                                <span class="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full ${isOwnClient ? 'bg-emerald-500/20 text-emerald-300' : 'bg-amber-500/20 text-amber-300'}">
+                                    ${isOwnClient ? '★ TU CLIENTE (Solo 8% canon)' : `De ${ride.referredByCode} (12% dueño + 8% red)`}
+                                </span>
+                                ${gpsBadge}
+                            </div>
+                            <div class="flex justify-between items-start">
+                                <div>
+                                    <p class="text-sm font-black text-white">${ride.address}</p>
+                                    <p class="text-xs text-slate-400 mt-0.5"><i class="fa-brands fa-whatsapp text-emerald-400 mr-1"></i> Pasajero: ${ride.passengerContact}</p>
+                                </div>
+                                <span class="text-[11px] font-semibold text-slate-400 shrink-0">${ride.scheduleInfo}</span>
+                            </div>
+                            ${guaranteeTag}
+                            <div class="bg-[#080c14] p-3 rounded-2xl flex justify-between items-center text-xs border border-slate-800">
+                                <div>
+                                    <span class="text-slate-400 block">Cobra en mano: <strong class="text-white">$${ride.finalPrice.toLocaleString('es-AR')}</strong></span>
+                                    <span class="text-rose-400 text-[11px]">Descuento billetera (${feePercent}%): -$${feeAmount.toLocaleString('es-AR')}</span>
+                                </div>
+                                <div class="text-right">
+                                    <span class="text-[10px] text-slate-400 block">Ganancia limpia</span>
+                                    <span class="text-base font-black text-emerald-400">$${netEarnings.toLocaleString('es-AR')}</span>
+                                </div>
+                            </div>
+                            <button onclick="acceptRide('${ride.id}', ${feeAmount}, ${ride.finalPrice}, '${ride.referredByCode}', ${ride.isScheduled ? 3000 : 0})" class="w-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black py-3 rounded-2xl text-xs transition-all">
+                                Aceptar Viaje Ahora
+                            </button>
+                        </div>`;
+                    } else {
+                        return `
+                        <div class="bg-[#0b101b] rounded-2xl p-3.5 border border-slate-800/80 opacity-75 flex justify-between items-center text-xs">
+                            <div>
+                                <span class="font-bold text-slate-300 block">${ride.address}</span>
+                                <span class="text-[11px] text-slate-500">Tomado por: <strong class="text-slate-300">${ride.acceptedByName}</strong> (${ride.acceptedByCar})</span>
+                            </div>
+                            <span class="bg-slate-800 text-emerald-400 font-bold px-2.5 py-1 rounded-lg">$${ride.finalPrice.toLocaleString('es-AR')}</span>
+                        </div>`;
+                    }
+                }).join('');
+            }
+
+            const passContainer = document.getElementById('passenger-rides-list');
+            if (rides.length > 0) {
+                passContainer.innerHTML = rides.slice(0, 3).map(ride => {
+                    if (ride.status === 'accepted') {
+                        const cleanWaPhone = (ride.acceptedByPhone || '').replace(/\D/g, '');
+                        const faceImg = ride.acceptedByFace || 'https://placehold.co/150x150/0f172a/10b981?text=Chofer';
+                        const carImg = ride.acceptedByCarPhoto || 'https://placehold.co/250x150/1e293b/10b981?text=Auto+2022+';
+
+                        return `
+                        <div class="p-3.5 rounded-2xl border-2 border-emerald-500 bg-emerald-950/30 space-y-3 shadow-lg">
+                            <div class="flex justify-between items-center border-b border-emerald-500/20 pb-2">
+                                <span class="bg-emerald-500 text-slate-950 text-[10px] font-black uppercase px-2 py-0.5 rounded-full">
+                                    <i class="fa-solid fa-shield-check mr-1"></i> Unidad 2022+ Asignada
+                                </span>
+                                <span class="font-black text-sm text-emerald-400">$${ride.finalPrice.toLocaleString('es-AR')}</span>
+                            </div>
+
+                            <div class="grid grid-cols-2 gap-2.5">
+                                <div class="bg-[#080c14] p-2.5 rounded-xl border border-slate-800 text-center">
+                                    <img src="${faceImg}" alt="Chofer" class="w-16 h-16 rounded-full object-cover mx-auto border-2 border-emerald-400 shadow-sm">
+                                    <p class="text-xs font-black text-white mt-1.5 truncate">${ride.acceptedByName}</p>
+                                    <span class="text-[10px] text-emerald-400 font-bold block"><i class="fa-solid fa-file-shield mr-0.5"></i>Antecedentes OK</span>
+                                </div>
+                                <div class="bg-[#080c14] p-2.5 rounded-xl border border-slate-800 text-center flex flex-col justify-between">
+                                    <img src="${carImg}" alt="Vehículo" class="w-full h-16 rounded-lg object-cover border border-slate-700">
+                                    <p class="text-[11px] font-bold text-slate-200 mt-1.5 leading-tight">${ride.acceptedByCar}</p>
+                                </div>
+                            </div>
+
+                            <div class="flex items-center justify-between pt-1">
+                                <p class="text-[11px] text-slate-300 truncate max-w-[160px]"><i class="fa-solid fa-location-dot text-emerald-400 mr-1"></i>${ride.address}</p>
+                                ${cleanWaPhone ? `
+                                <a href="https://wa.me/549${cleanWaPhone}?text=${encodeURIComponent('Hola ' + ride.acceptedByName + ', soy el pasajero de FlotaRed.')}" target="_blank" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-[11px] font-black px-3 py-1.5 rounded-xl flex items-center space-x-1 shadow-sm">
+                                    <i class="fa-brands fa-whatsapp"></i>
+                                    <span>Escribirle</span>
+                                </a>` : ''}
+                            </div>
+                        </div>`;
+                    } else {
+                        return `
+                        <div class="p-3 rounded-2xl border bg-[#080c14] border-slate-800">
+                            <div class="flex justify-between items-center mb-1">
+                                <span class="font-bold text-white">${ride.address}</span>
+                                <span class="font-black text-emerald-400">$${ride.finalPrice.toLocaleString('es-AR')}</span>
+                            </div>
+                            <p class="text-[11px] text-amber-400"><i class="fa-solid fa-spinner fa-spin mr-1"></i> Buscando unidad 2022+ disponible en la red...</p>
+                        </div>`;
+                    }
+                }).join('');
+            }
+        }
+
+        window.acceptRide = async function(rideId, feeAmount, finalPrice, referredByCode, guaranteeAmount = 0) {
+            if (!currentDriverProfile) {
+                showToast('Primero activá tu perfil de chofer.', 'error');
+                return;
+            }
+            const totalRequired = feeAmount + guaranteeAmount;
+            if ((currentDriverProfile.walletBalance || 0) < totalRequired) {
+                showToast(`Saldo insuficiente (requiere $${totalRequired.toLocaleString('es-AR')}). ¡Recargá saldo!`, 'warning');
+                return;
+            }
+
+            if (db && currentUser) {
+                try {
+                    const rideRef = doc(db, 'artifacts', appId, 'public', 'data', 'rides', rideId);
+                    await updateDoc(rideRef, {
+                        status: 'accepted',
+                        acceptedByName: currentDriverProfile.name,
+                        acceptedByCar: `${currentDriverProfile.car} (${currentDriverProfile.carYear || '2022+'}) • ${currentDriverProfile.ownership || 'Dueño/Familiar'}`,
+                        acceptedByPhone: currentDriverProfile.phone || '',
+                        acceptedByFace: currentDriverProfile.facePhoto || '',
+                        acceptedByCarPhoto: currentDriverProfile.carPhoto || ''
+                    });
+
+                    const newBalance = currentDriverProfile.walletBalance - feeAmount;
+                    const driverRef = doc(db, 'artifacts', appId, 'public', 'data', 'drivers', currentUser.uid);
+                    await updateDoc(driverRef, {
+                        walletBalance: newBalance
+                    });
+
+                    currentDriverProfile.walletBalance = newBalance;
+                    renderDriverDashboard();
+                    showToast(`¡Viaje asignado! Comisión descontada de tu billetera.`);
+                } catch (e) {
+                    showToast('Error al aceptar el viaje.', 'error');
+                }
+            }
+        };
+
+        window.topUpWallet = async function() {
+            if (!currentDriverProfile) return;
+            const newBalance = (currentDriverProfile.walletBalance || 0) + 5000;
+            if (db && currentUser) {
+                const driverRef = doc(db, 'artifacts', appId, 'public', 'data', 'drivers', currentUser.uid);
+                await updateDoc(driverRef, { walletBalance: newBalance });
+            }
+            currentDriverProfile.walletBalance = newBalance;
+            renderDriverDashboard();
+            showToast('Recarga acreditada: +$5.000 en tu billetera.');
+        };
+
+        window.switchRole = function(role) {
+            ['info', 'passenger', 'driver'].forEach(r => {
+                const btn = document.getElementById(`btn-role-${r}`);
+                const view = document.getElementById(`view-${r}`);
+                if (r === role) {
+                    btn.className = "px-2.5 py-1.5 rounded-lg bg-emerald-500 text-slate-950 transition-all shadow-sm font-extrabold";
+                    view.classList.remove('hidden');
+                } else {
+                    btn.className = "px-2.5 py-1.5 rounded-lg text-slate-300 hover:text-white transition-all font-bold";
+                    view.classList.add('hidden');
+                }
+            });
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        };
+
+        window.setTripType = function(type) {
+            currentTripType = type;
+            const btnNow = document.getElementById('trip-now');
+            const btnSched = document.getElementById('trip-schedule');
+            const schedFields = document.getElementById('schedule-fields');
+            if (type === 'now') {
+                btnNow.className = "py-2 px-3 rounded-lg bg-emerald-500 text-slate-950 font-extrabold text-xs shadow-sm transition-all";
+                btnSched.className = "py-2 px-3 rounded-lg text-slate-400 font-semibold text-xs hover:text-white transition-all";
+                schedFields.classList.add('hidden');
+            } else {
+                btnSched.className = "py-2 px-3 rounded-lg bg-emerald-500 text-slate-950 font-extrabold text-xs shadow-sm transition-all";
+                btnNow.className = "py-2 px-3 rounded-lg text-slate-400 font-semibold text-xs hover:text-white transition-all";
+                schedFields.classList.remove('hidden');
+            }
+        };
+
+        window.handleFileUpload = function(event) {
+            const file = event.target.files[0];
+            if (file) {
+                document.getElementById('upload-placeholder').classList.add('hidden');
+                document.getElementById('upload-preview').classList.remove('hidden');
+                document.getElementById('file-name').textContent = file.name;
+                showToast('Captura adjuntada correctamente.');
+            }
+        };
+
+        window.switchDriverTab = function(tab) {
+            ['trips', 'qr'].forEach(t => {
+                const btn = document.getElementById(`tab-driver-${t}`);
+                const panel = document.getElementById(`driver-panel-${t}`);
+                if (t === tab) {
+                    btn.className = "py-2.5 px-3 rounded-xl text-xs font-extrabold bg-emerald-500 text-slate-950 shadow-sm";
+                    panel.classList.remove('hidden');
+                } else {
+                    btn.className = "py-2.5 px-3 rounded-xl text-xs font-bold bg-[#11192b] text-slate-300 border border-slate-800";
+                    panel.classList.add('hidden');
+                }
+            });
+        };
+
+        window.copyText = function(inputId, successMessage) {
+            const copyInput = document.getElementById(inputId);
+            copyInput.select();
+            copyInput.setSelectionRange(0, 99999);
+            document.execCommand("copy");
+            showToast(successMessage);
+        };
+
+        window.shareWhatsAppPassenger = function() {
+            const link = document.getElementById('driver-passenger-link').value;
+            const msg = `Hola! Te paso mi Tarjeta VIP en FlotaRed 🇦🇷 (la red argentina de conductores con autos 2022+ y antecedentes verificados) para que viajes siempre con un 5% de descuento sobre Uber/DiDi: ${link}`;
+            window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank');
+        };
+
+        function listenToFoundersCount() {
+            if (!db) return;
+            const driversCol = collection(db, 'artifacts', appId, 'public', 'data', 'drivers');
+            onSnapshot(driversCol, (snapshot) => {
+                const totalFounders = Math.min(1000, snapshot.size);
+                const percent = Math.max(2, Math.round((totalFounders / 1000) * 100));
+                const labelEl = document.getElementById('founder-slots-label');
+                const barEl = document.getElementById('founder-progress-bar');
+                if (labelEl) labelEl.textContent = `${totalFounders} / 1.000`;
+                if (barEl) barEl.style.width = `${percent}%`;
+
+                if (currentDriverProfile) {
+                    let referredDrivers = 0;
+                    snapshot.forEach(docSnap => {
+                        if (docSnap.data().referredByDriver === currentDriverProfile.partnerCode) {
+                            referredDrivers++;
+                        }
+                    });
+                    const currentClientsCount = parseInt((document.getElementById('goal-clients-count')?.textContent || '0').split('/')[0], 10) || 0;
+                    updateFounderGoalsTracker(currentClientsCount, referredDrivers);
+                }
+            });
+        }
+
+        async function initBackend() {
+            try {
+                // Configuración Oficial de Firebase (Proyecto flotared-bb52d)
+                const defaultFirebaseConfig = {
+                    apiKey: "AIzaSyAvJ2lM_9tvuBw0PvhTR7NKGs44PaF-KQ8",
+                    authDomain: "flotared-bb52d.firebaseapp.com",
+                    projectId: "flotared-bb52d",
+                    storageBucket: "flotared-bb52d.firebasestorage.app",
+                    messagingSenderId: "99860315307",
+                    appId: "1:99860315307:web:7e509ab7e1ceca4c290bee",
+                    measurementId: "G-G3MBGPSRFD"
+                };
+
+                const firebaseConfig = typeof __firebase_config !== 'undefined'
+                    ? JSON.parse(__firebase_config)
+                    : defaultFirebaseConfig;
+
+                const app = initializeApp(firebaseConfig);
+                auth = getAuth(app);
+                db = getFirestore(app);
+
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    await signInWithCustomToken(auth, __initial_auth_token);
+                } else {
+                    await signInAnonymously(auth);
+                }
+
+                onAuthStateChanged(auth, async (user) => {
+                    if (user) {
+                        currentUser = user;
+                        document.getElementById('db-status-dot').className = "w-1.5 h-1.5 rounded-full bg-emerald-400";
+                        document.getElementById('db-status-text').textContent = "En Vivo • Argentina 🇦🇷";
+
+                        const driverRef = doc(db, 'artifacts', appId, 'public', 'data', 'drivers', user.uid);
+                        const driverSnap = await getDoc(driverRef);
+                        if (driverSnap.exists()) {
+                            currentDriverProfile = { id: driverSnap.id, ...driverSnap.data() };
+                            renderDriverDashboard();
+                        }
+
+                        loadVipDriverCard(activeRefCode);
+                        listenToRides();
+                        listenToFoundersCount();
+                    }
+                });
+            } catch (err) {
+                console.error("Error inicializando backend:", err);
+                document.getElementById('db-status-text').textContent = "Hecha en Argentina 🇦🇷";
+            }
+        }
+
+        const tomorrow = new Date();
+        tomorrow.setDate(tomorrow.getDate() + 1);
+        document.getElementById('trip-date').valueAsDate = tomorrow;
+        document.getElementById('trip-time').value = "08:30";
+
+        if (urlParams.get('ref')) {
+            switchRole('passenger');
+        }
+
+        updateIncomeCalculator();
+        initBackend();
+    </script>
+</body>
+</html>
