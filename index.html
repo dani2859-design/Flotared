@@ -8,7 +8,6 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-    <!-- Tesseract.js para lectura automática (OCR) ultra rápida del importe -->
     <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
     <style>
         body { font-family: 'Inter', sans-serif; background-color: #060b14; color: #f8fafc; }
@@ -237,13 +236,23 @@
                 </button>
             </div>
 
-            <!-- TARJETA VIP DE CHOFER ASIGNADO + ALIAS TRANSFERENCIA + MENSAJE DIRECTO -->
+            <!-- TARJETA VIP DE CHOFER ASIGNADO + RESUMEN DEL VIAJE REAL + ALIAS -->
             <div id="assigned-driver-card" class="glass-panel rounded-3xl p-5 border-sky-500/40 space-y-3">
                 <div class="flex items-center justify-between">
                     <span class="bg-emerald-500/20 text-emerald-300 border border-emerald-400/40 text-[10px] font-black uppercase px-2.5 py-0.5 rounded-full">
                         <i class="fa-solid fa-shield-check mr-1"></i>Unidad Asignada y Verificada
                     </span>
                     <span id="trip-door-status" class="text-[10px] font-black text-sky-300 uppercase">En camino al punto</span>
+                </div>
+
+                <!-- Resumen del último viaje pedido por el pasajero -->
+                <div id="pax-active-ride-summary" class="hidden bg-emerald-950/40 border border-emerald-500/40 rounded-2xl p-3 text-xs space-y-1">
+                    <div class="flex items-center justify-between">
+                        <span class="text-[10px] font-black uppercase text-emerald-400">Tu Traslado Confirmado</span>
+                        <span id="pax-summary-fare" class="font-black text-emerald-300 text-sm">$0</span>
+                    </div>
+                    <p id="pax-summary-route" class="font-bold text-white">Origen ➔ Destino</p>
+                    <p id="pax-summary-meta" class="text-[11px] text-slate-300">Pasajero • Horario</p>
                 </div>
 
                 <div class="flex items-center justify-between gap-3 bg-slate-950/90 p-3.5 rounded-2xl border border-slate-800">
@@ -277,7 +286,7 @@
         </section>
 
         <!-- ========================================================= -->
-        <!-- VISTA 3: PANEL DEL CHOFER (GUARDIA, LLEGADA, T-10 Y API)  -->
+        <!-- VISTA 3: PANEL DEL CHOFER (VIAJE REAL SINCRONIZADO)       -->
         <!-- ========================================================= -->
         <section id="view-driver" class="hidden space-y-5">
             <div class="glass-panel rounded-3xl p-5 space-y-4 border-sky-500/30">
@@ -351,35 +360,40 @@
                 </div>
             </div>
 
-            <!-- VIAJES EN CURSO / RESERVAS CON AVISO DE LLEGADA Y RESCATE T-10 -->
+            <!-- VIAJE ACTIVO REAL (SINCRONIZADO CON EL ÚLTIMO PEDIDO) -->
             <div class="glass-panel rounded-3xl p-5 space-y-3.5">
-                <div class="flex items-center justify-between">
+                <div class="flex items-center justify-between gap-2">
                     <h3 class="text-sm sm:text-base font-black text-white">
                         <i class="fa-solid fa-car-on text-emerald-400 mr-1.5"></i>Viajes Activos y Alertas de Rescate
                     </h3>
-                    <button onclick="simulateRescueT10()" class="text-[10px] font-black bg-rose-500/20 border border-rose-500/40 text-rose-300 px-2.5 py-1 rounded-lg hover:bg-rose-500/30">
-                        Simular Alerta T-10
-                    </button>
+                    <div class="flex items-center gap-1.5">
+                        <button onclick="resetDemoActiveRide()" class="text-[10px] font-bold bg-slate-800 text-slate-300 px-2 py-1 rounded-lg hover:bg-slate-700" title="Limpiar viaje de prueba">
+                            Limpiar
+                        </button>
+                        <button onclick="simulateRescueT10()" class="text-[10px] font-black bg-rose-500/20 border border-rose-500/40 text-rose-300 px-2.5 py-1 rounded-lg hover:bg-rose-500/30">
+                            Simular Alerta T-10
+                        </button>
+                    </div>
                 </div>
 
-                <!-- Viaje Asignado Actual -->
-                <div class="bg-slate-950 border border-emerald-500/40 rounded-2xl p-4 space-y-3">
+                <!-- Tarjeta Dinámica del Viaje Asignado Actual -->
+                <div id="driver-active-ride-card" class="bg-slate-950 border border-emerald-500/40 rounded-2xl p-4 space-y-3">
                     <div class="flex items-start justify-between gap-2">
                         <div>
                             <span id="driver-active-badge" class="bg-sky-500/20 text-sky-300 text-[10px] font-black uppercase px-2 py-0.5 rounded">
                                 VIAJE ASIGNADO • PASAJERO VALIDADO
                             </span>
-                            <h4 class="text-sm font-black text-white mt-1">Av. Santa Fe 3200 ➔ Aeroparque (AEP)</h4>
-                            <p class="text-xs text-slate-400">Pasajera: Laura Gómez • Neto Chofer (84%): <strong class="text-emerald-400">$11.970</strong></p>
+                            <h4 id="driver-active-route" class="text-sm font-black text-white mt-1">Av. Santa Fe 3200 ➔ Aeroparque (AEP)</h4>
+                            <p id="driver-active-details" class="text-xs text-slate-400">Pasajera: Laura Gómez • Neto Chofer (84%): <strong class="text-emerald-400">$11.970</strong></p>
                         </div>
                     </div>
 
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                        <button onclick="notifyDriverArrivedAtPickup('Laura Gómez', '5491155554444', 'Av. Santa Fe 3200')" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black py-2.5 px-3 rounded-xl text-xs shadow transition flex items-center justify-center space-x-1.5">
+                        <button onclick="notifyCurrentRideArrived()" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black py-2.5 px-3 rounded-xl text-xs shadow transition flex items-center justify-center space-x-1.5">
                             <i class="fa-solid fa-location-dot"></i>
                             <span>📍 Avisar que ya llegué al domicilio</span>
                         </button>
-                        <button onclick="openWhatsAppDirect('5491155554444', `Hola Laura, soy Daniel Aleman de FlotaRed (Fiat Cronos AI081VJ). Ya estoy en camino para tu traslado. Alias pago directo: ${window.state.driver.alias}`)" class="bg-slate-800 hover:bg-slate-700 text-white font-bold py-2.5 px-3 rounded-xl text-xs transition flex items-center justify-center space-x-1.5">
+                        <button onclick="messageCurrentRidePassenger()" class="bg-slate-800 hover:bg-slate-700 text-white font-bold py-2.5 px-3 rounded-xl text-xs transition flex items-center justify-center space-x-1.5">
                             <i class="fa-brands fa-whatsapp text-emerald-400"></i>
                             <span>💬 Mensaje al Pasajero</span>
                         </button>
@@ -488,9 +502,27 @@
     <script>
         const OFFICIAL_WHATSAPP = '5491159555700';
         const SITE_BASE_URL = 'https://flotared.com';
-
-        // Webhook de Make.com conectado para notificaciones automáticas de WhatsApp
         window.FLOTARED_API_WEBHOOK = 'https://hook.us2.make.com/zr922vxqk7ensg8a0fp2ebdtngusvmc1';
+
+        const DEFAULT_DEMO_RIDE = {
+            paxName: 'Laura Gómez',
+            paxPhone: '5491155554444',
+            origin: 'Av. Santa Fe 3200',
+            dest: 'Aeroparque (AEP)',
+            fareNumber: 14250,
+            fareFormatted: '$14.250',
+            netDriverFormatted: '$11.970',
+            datetime: 'Hoy • Programado',
+            isReal: false
+        };
+
+        function loadSavedActiveRide() {
+            try {
+                const raw = localStorage.getItem('flotared_active_ride');
+                if (raw) return JSON.parse(raw);
+            } catch (e) {}
+            return { ...DEFAULT_DEMO_RIDE };
+        }
 
         window.state = {
             refCode: new URLSearchParams(window.location.search).get('ref') || 'DANIEL-28',
@@ -501,10 +533,10 @@
                 car: 'Fiat Cronos (2026)',
                 plate: 'AI081VJ',
                 alias: localStorage.getItem('flotared_driver_alias') || 'daniel.aleman.flotared'
-            }
+            },
+            activeRide: loadSavedActiveRide()
         };
 
-        // Normaliza cualquier teléfono argentino (011, 15, +54, etc.) al formato 54911XXXXXXXX para GREEN-API
         function formatArgentinePhone(raw) {
             let digits = (raw || '').replace(/[^0-9]/g, '');
             if (!digits) return OFFICIAL_WHATSAPP;
@@ -515,7 +547,6 @@
             return '549' + digits;
         }
 
-        // Precarga del motor OCR en segundo plano para lectura instantánea (<1s)
         let fastOcrWorkerPromise = null;
         function initFastOcrWorker() {
             if (!fastOcrWorkerPromise && typeof Tesseract !== 'undefined') {
@@ -534,6 +565,7 @@
         window.addEventListener('DOMContentLoaded', () => {
             document.getElementById('ref-badge-pax').textContent = `Socio: ${window.state.refCode}`;
             syncDriverAliasUI();
+            renderActiveRideUI();
             if (new URLSearchParams(window.location.search).get('encuesta') === '1') {
                 openSurveyModal();
             }
@@ -561,6 +593,45 @@
                 }
             }
         });
+
+        // Sincroniza el viaje activo tanto en el Panel del Chofer como en la Tarjeta VIP del Pasajero
+        function renderActiveRideUI() {
+            const ride = window.state.activeRide || DEFAULT_DEMO_RIDE;
+
+            // 1. Panel del Chofer
+            const routeEl = document.getElementById('driver-active-route');
+            const detailsEl = document.getElementById('driver-active-details');
+            const badgeEl = document.getElementById('driver-active-badge');
+            if (routeEl) routeEl.textContent = `${ride.origin} ➔ ${ride.dest}`;
+            if (detailsEl) {
+                detailsEl.innerHTML = `Pasajero/a: <strong class="text-white">${ride.paxName}</strong> • Tarifa: ${ride.fareFormatted} • Neto Chofer (84%): <strong class="text-emerald-400">${ride.netDriverFormatted}</strong>`;
+            }
+            if (badgeEl) {
+                badgeEl.textContent = ride.isReal
+                    ? `VIAJE REAL CONFIRMADO • ${ride.datetime}`
+                    : 'VIAJE DE EJEMPLO • PASAJERO VALIDADO';
+            }
+
+            // 2. Vista Pasajero (Tarjeta VIP)
+            const paxBox = document.getElementById('pax-active-ride-summary');
+            if (paxBox) {
+                if (ride.isReal) {
+                    paxBox.classList.remove('hidden');
+                    document.getElementById('pax-summary-fare').textContent = ride.fareFormatted;
+                    document.getElementById('pax-summary-route').textContent = `${ride.origin} ➔ ${ride.dest}`;
+                    document.getElementById('pax-summary-meta').textContent = `Pasajero/a: ${ride.paxName} • ${ride.datetime}`;
+                } else {
+                    paxBox.classList.add('hidden');
+                }
+            }
+        }
+
+        function resetDemoActiveRide() {
+            localStorage.removeItem('flotared_active_ride');
+            window.state.activeRide = { ...DEFAULT_DEMO_RIDE };
+            renderActiveRideUI();
+            window.showToast("🧹 Vista de viaje activo restablecida.");
+        }
 
         function syncDriverAliasUI() {
             const aliasVal = window.state.driver.alias || 'daniel.aleman.flotared';
@@ -604,6 +675,7 @@
             ['home', 'passenger', 'driver'].forEach(v => {
                 document.getElementById(`view-${v}`).classList.toggle('hidden', v !== viewName);
             });
+            renderActiveRideUI();
             if (viewName === 'passenger') initFastOcrWorker();
         }
 
@@ -626,7 +698,6 @@
             }
         }
 
-        // Recorte ultrarrápido: solo el bloque derecho de precios (42% a 100% ancho, 28% a 78% alto) escalado a 420px
         function cropFareRegionFast(file) {
             return new Promise((resolve) => {
                 const img = new Image();
@@ -661,9 +732,6 @@
             processImageFileOCR(file);
         }
 
-        // =========================================================
-        // LECTURA AUTOMÁTICA ULTRA RÁPIDA DE PRECIOS UBER/DIDI
-        // =========================================================
         async function processImageFileOCR(file) {
             const t0 = performance.now();
             const statusBox = document.getElementById('ocr-status-box');
@@ -769,18 +837,44 @@
         }
 
         // =========================================================
-        // SOLICITUD DE VIAJE (CON ALIAS Y LINK FLOTARED)
+        // SOLICITUD DE VIAJE REAL (GUARDA Y SINCRONIZA AMBOS PANELES)
         // =========================================================
         async function submitPassengerRide() {
             const name = document.getElementById('pax-name').value.trim() || 'Pasajero FlotaRed';
             const fullPhone = formatArgentinePhone(document.getElementById('pax-phone').value);
             const origin = document.getElementById('pax-origin').value.trim() || 'Origen a confirmar';
             const dest = document.getElementById('pax-dest').value.trim() || 'Destino a confirmar';
-            const finalFare = document.getElementById('final-price-display').textContent || '$0';
+            const rawDt = document.getElementById('pax-datetime').value;
+            const dtLabel = rawDt ? rawDt.replace('T', ' ') : 'Inmediato / A coordinar';
+
+            const origNum = parseFloat(document.getElementById('trip-original-price').value) || 0;
+            const finalNum = origNum > 0 ? Math.round(origNum * 0.95) : 0;
+            const finalFare = finalNum > 0 ? ('$' + finalNum.toLocaleString('es-AR')) : (document.getElementById('final-price-display').textContent || '$0');
+            const netDriverNum = Math.round(finalNum * 0.84);
+            const netDriverFormatted = '$' + netDriverNum.toLocaleString('es-AR');
+
             const driverAlias = window.state.driver.alias || 'daniel.aleman.flotared';
             const portalLink = `${SITE_BASE_URL}/?ref=${encodeURIComponent(window.state.refCode)}`;
 
-            const msg = `🚖 *Viaje Confirmado FlotaRed (-5% OFF)*\n• Pasajero: ${name}\n• Origen: ${origin}\n• Destino: ${dest}\n• Tarifa Final (-5%): ${finalFare}\n• Chofer Asignado: ${window.state.driver.name} (${window.state.driver.car} • ${window.state.driver.plate})\n• Alias Transferencia Chofer: *${driverAlias}*\n• Referido por: ${window.state.refCode}\n\n🔗 *Seguí o pedí tu próximo viaje en FlotaRed:*\n${portalLink}`;
+            // Guardar viaje real en estado y localStorage para actualizar Mi Panel y Tarjeta VIP
+            const newRide = {
+                paxName: name,
+                paxPhone: fullPhone,
+                origin,
+                dest,
+                fareNumber: finalNum,
+                fareFormatted: finalFare,
+                netDriverFormatted,
+                datetime: dtLabel,
+                isReal: true
+            };
+            window.state.activeRide = newRide;
+            try {
+                localStorage.setItem('flotared_active_ride', JSON.stringify(newRide));
+            } catch (e) {}
+            renderActiveRideUI();
+
+            const msg = `🚖 *Viaje Confirmado FlotaRed (-5% OFF)*\n• Pasajero: ${name}\n• Origen: ${origin}\n• Destino: ${dest}\n• Horario: ${dtLabel}\n• Tarifa Final (-5%): ${finalFare}\n• Chofer Asignado: ${window.state.driver.name} (${window.state.driver.car} • ${window.state.driver.plate})\n• Alias Transferencia Chofer: *${driverAlias}*\n• Referido por: ${window.state.refCode}\n\n🔗 *Seguí o pedí tu próximo viaje en FlotaRed:*\n${portalLink}`;
 
             await window.triggerAutomationWebhook('new_ride_request', {
                 paxName: name,
@@ -789,39 +883,52 @@
                 driverAlias,
                 origin,
                 dest,
+                datetime: dtLabel,
+                fare: finalFare,
                 portalLink,
                 message: msg
             });
 
-            window.showToast(`✅ Viaje confirmado. Alias del chofer: ${driverAlias}`);
+            window.showToast(`✅ Viaje de ${name} (${origin} ➔ ${dest}) guardado y enviado.`);
             openWhatsAppDirect(OFFICIAL_WHATSAPP, msg);
         }
 
         function sendMessageToAssignedDriver() {
-            const msg = `Hola Daniel (FlotaRed - Fiat Cronos AI081VJ), te escribo por mi traslado asignado para coordinar la salida.`;
+            const ride = window.state.activeRide || DEFAULT_DEMO_RIDE;
+            const msg = `Hola Daniel (FlotaRed - Fiat Cronos AI081VJ), soy ${ride.paxName}. Te escribo por mi traslado (${ride.origin} ➔ ${ride.dest}) para coordinar la salida.`;
             openWhatsAppDirect(OFFICIAL_WHATSAPP, msg);
         }
 
-        async function notifyDriverArrivedAtPickup(paxName, paxPhone, origin) {
+        // Botones del Panel del Chofer conectados al viaje real activo
+        async function notifyCurrentRideArrived() {
+            const ride = window.state.activeRide || DEFAULT_DEMO_RIDE;
             const driverAlias = window.state.driver.alias || 'daniel.aleman.flotared';
             const portalLink = `${SITE_BASE_URL}/?ref=${encodeURIComponent(window.state.driver.code)}`;
-            const msg = `📍 *FlotaRed 🇦🇷 — Tu chofer ya llegó al domicilio*\nHola ${paxName}, soy *${window.state.driver.name}* (${window.state.driver.car} • Patente *${window.state.driver.plate}*). Ya estoy aguardando en *${origin}*.\n💳 Alias pago directo: *${driverAlias}*\n\n🔗 *Tu panel FlotaRed (-5% OFF):*\n${portalLink}`;
+            const msg = `📍 *FlotaRed 🇦🇷 — Tu chofer ya llegó al domicilio*\nHola ${ride.paxName}, soy *${window.state.driver.name}* (${window.state.driver.car} • Patente *${window.state.driver.plate}*). Ya estoy aguardando en *${ride.origin}* para tu viaje hacia *${ride.dest}*.\n💳 Alias pago directo: *${driverAlias}*\n\n🔗 *Tu panel FlotaRed (-5% OFF):*\n${portalLink}`;
 
             document.getElementById('driver-active-badge').textContent = 'EN PUERTA / DOMICILIO ✓';
             document.getElementById('trip-door-status').textContent = '📍 Chofer en puerta';
 
             await window.triggerAutomationWebhook('driver_arrived_pickup', {
-                paxName,
-                paxPhone: formatArgentinePhone(paxPhone),
+                paxName: ride.paxName,
+                paxPhone: formatArgentinePhone(ride.paxPhone),
                 driverName: window.state.driver.name,
                 driverAlias,
-                origin,
+                origin: ride.origin,
+                dest: ride.dest,
                 portalLink,
                 message: msg
             });
 
-            window.showToast("📍 Aviso de llegada en puerta enviado al pasajero.");
-            openWhatsAppDirect(formatArgentinePhone(paxPhone), msg);
+            window.showToast(`📍 Aviso de llegada en puerta enviado a ${ride.paxName}.`);
+            openWhatsAppDirect(formatArgentinePhone(ride.paxPhone), msg);
+        }
+
+        function messageCurrentRidePassenger() {
+            const ride = window.state.activeRide || DEFAULT_DEMO_RIDE;
+            const driverAlias = window.state.driver.alias || 'daniel.aleman.flotared';
+            const msg = `Hola ${ride.paxName}, soy Daniel Aleman de FlotaRed (Fiat Cronos AI081VJ). Ya estoy en camino para tu traslado (${ride.origin} ➔ ${ride.dest}). Alias pago directo: ${driverAlias}`;
+            openWhatsAppDirect(formatArgentinePhone(ride.paxPhone), msg);
         }
 
         // =========================================================
