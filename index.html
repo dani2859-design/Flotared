@@ -487,6 +487,7 @@
 
     <script>
         const OFFICIAL_WHATSAPP = '5491159555700';
+        const SITE_BASE_URL = 'https://flotared.com';
 
         // Webhook de Make.com conectado para notificaciones automáticas de WhatsApp
         window.FLOTARED_API_WEBHOOK = 'https://hook.us2.make.com/zr922vxqk7ensg8a0fp2ebdtngusvmc1';
@@ -502,6 +503,17 @@
                 alias: localStorage.getItem('flotared_driver_alias') || 'daniel.aleman.flotared'
             }
         };
+
+        // Normaliza cualquier teléfono argentino (011, 15, +54, etc.) al formato 54911XXXXXXXX para GREEN-API
+        function formatArgentinePhone(raw) {
+            let digits = (raw || '').replace(/[^0-9]/g, '');
+            if (!digits) return OFFICIAL_WHATSAPP;
+            if (digits.startsWith('549')) return digits;
+            if (digits.startsWith('54')) digits = digits.slice(2);
+            if (digits.startsWith('0')) digits = digits.slice(1);
+            if (digits.startsWith('15') && digits.length === 10) digits = '11' + digits.slice(2);
+            return '549' + digits;
+        }
 
         // Precarga del motor OCR en segundo plano para lectura instantánea (<1s)
         let fastOcrWorkerPromise = null;
@@ -528,12 +540,11 @@
             const qrTarget = document.getElementById('driver-qr-target');
             if (qrTarget && typeof QRCode !== 'undefined') {
                 new QRCode(qrTarget, {
-                    text: `https://flotared.com/?ref=${encodeURIComponent(window.state.driver.code)}&encuesta=1`,
+                    text: `${SITE_BASE_URL}/?ref=${encodeURIComponent(window.state.driver.code)}&encuesta=1`,
                     width: 140,
                     height: 140
                 });
             }
-            // Inicia descarga ligera de Tesseract en segundo plano 400ms después de cargar
             setTimeout(initFastOcrWorker, 400);
         });
 
@@ -758,25 +769,27 @@
         }
 
         // =========================================================
-        // SOLICITUD DE VIAJE (CON ALIAS DEL CHOFER) Y COMUNICACIÓN
+        // SOLICITUD DE VIAJE (CON ALIAS Y LINK FLOTARED)
         // =========================================================
         async function submitPassengerRide() {
             const name = document.getElementById('pax-name').value.trim() || 'Pasajero FlotaRed';
-            const phone = document.getElementById('pax-phone').value.trim().replace(/[^0-9]/g, '') || OFFICIAL_WHATSAPP;
+            const fullPhone = formatArgentinePhone(document.getElementById('pax-phone').value);
             const origin = document.getElementById('pax-origin').value.trim() || 'Origen a confirmar';
             const dest = document.getElementById('pax-dest').value.trim() || 'Destino a confirmar';
             const finalFare = document.getElementById('final-price-display').textContent || '$0';
             const driverAlias = window.state.driver.alias || 'daniel.aleman.flotared';
+            const portalLink = `${SITE_BASE_URL}/?ref=${encodeURIComponent(window.state.refCode)}`;
 
-            const msg = `🚖 *Viaje Confirmado FlotaRed (-5% OFF)*\n• Pasajero: ${name}\n• Origen: ${origin}\n• Destino: ${dest}\n• Tarifa Final (-5%): ${finalFare}\n• Chofer Asignado: ${window.state.driver.name} (${window.state.driver.car} • ${window.state.driver.plate})\n• Alias Transferencia Chofer: *${driverAlias}*\n• Referido por: ${window.state.refCode}`;
+            const msg = `🚖 *Viaje Confirmado FlotaRed (-5% OFF)*\n• Pasajero: ${name}\n• Origen: ${origin}\n• Destino: ${dest}\n• Tarifa Final (-5%): ${finalFare}\n• Chofer Asignado: ${window.state.driver.name} (${window.state.driver.car} • ${window.state.driver.plate})\n• Alias Transferencia Chofer: *${driverAlias}*\n• Referido por: ${window.state.refCode}\n\n🔗 *Seguí o pedí tu próximo viaje en FlotaRed:*\n${portalLink}`;
 
             await window.triggerAutomationWebhook('new_ride_request', {
                 paxName: name,
-                paxPhone: phone.startsWith('54') ? phone : '549' + phone,
+                paxPhone: fullPhone,
                 driverName: window.state.driver.name,
                 driverAlias,
                 origin,
                 dest,
+                portalLink,
                 message: msg
             });
 
@@ -791,22 +804,24 @@
 
         async function notifyDriverArrivedAtPickup(paxName, paxPhone, origin) {
             const driverAlias = window.state.driver.alias || 'daniel.aleman.flotared';
-            const msg = `📍 *FlotaRed 🇦🇷 — Tu chofer ya llegó al domicilio*\nHola ${paxName}, soy *${window.state.driver.name}* (${window.state.driver.car} • Patente *${window.state.driver.plate}*). Ya estoy aguardando en *${origin}*.\n💳 Alias pago directo: *${driverAlias}*`;
+            const portalLink = `${SITE_BASE_URL}/?ref=${encodeURIComponent(window.state.driver.code)}`;
+            const msg = `📍 *FlotaRed 🇦🇷 — Tu chofer ya llegó al domicilio*\nHola ${paxName}, soy *${window.state.driver.name}* (${window.state.driver.car} • Patente *${window.state.driver.plate}*). Ya estoy aguardando en *${origin}*.\n💳 Alias pago directo: *${driverAlias}*\n\n🔗 *Tu panel FlotaRed (-5% OFF):*\n${portalLink}`;
 
             document.getElementById('driver-active-badge').textContent = 'EN PUERTA / DOMICILIO ✓';
             document.getElementById('trip-door-status').textContent = '📍 Chofer en puerta';
 
             await window.triggerAutomationWebhook('driver_arrived_pickup', {
                 paxName,
-                paxPhone,
+                paxPhone: formatArgentinePhone(paxPhone),
                 driverName: window.state.driver.name,
                 driverAlias,
                 origin,
+                portalLink,
                 message: msg
             });
 
             window.showToast("📍 Aviso de llegada en puerta enviado al pasajero.");
-            openWhatsAppDirect(paxPhone, msg);
+            openWhatsAppDirect(formatArgentinePhone(paxPhone), msg);
         }
 
         // =========================================================
@@ -820,12 +835,14 @@
         }
 
         async function simulateRescueT10() {
-            const msg = `🚨 *ALERTA RESCATE T-10 MIN — FlotaRed*\nTraslado Caballito ➔ Ezeiza ($26.600). Retención fija 6% + *1 Sello VIP Prioridad Ezeiza/Aeroparque*.`;
+            const portalLink = `${SITE_BASE_URL}/?ref=${encodeURIComponent(window.state.driver.code)}`;
+            const msg = `🚨 *ALERTA RESCATE T-10 MIN — FlotaRed*\nTraslado Caballito ➔ Ezeiza ($26.600). Retención fija 6% + *1 Sello VIP Prioridad Ezeiza/Aeroparque*.\n\n🔗 *Tomar viaje en el panel:*\n${portalLink}`;
             await window.triggerAutomationWebhook('driver_10min_rescue', {
                 paxName: 'Guardia VIP Choferes',
                 paxPhone: OFFICIAL_WHATSAPP,
                 origin: 'Av. Rivadavia 5100, Caballito',
                 dest: 'Aeropuerto Ezeiza',
+                portalLink,
                 message: msg
             });
             window.showToast("🚨 Alerta T-10 disparada al Webhook y Grupo de Guardia.");
@@ -845,7 +862,7 @@
         }
 
         // =========================================================
-        // ENCUESTA + EMBAJADORES (12%)
+        // ENCUESTA + EMBAJADORES (12%) CON LINK DIRECTO A FLOTARED
         // =========================================================
         function openSurveyModal() {
             document.getElementById('survey-modal').classList.remove('hidden');
@@ -858,21 +875,30 @@
             const motive = document.getElementById('survey-motive').value;
             const zones = document.getElementById('survey-zones').value.trim() || 'CABA / AMBA';
             const schedule = document.getElementById('survey-schedule').value.trim() || 'A confirmar';
-            const rawWa = document.getElementById('survey-whatsapp').value.trim().replace(/[^0-9]/g, '') || OFFICIAL_WHATSAPP;
+            const fullPhone = formatArgentinePhone(document.getElementById('survey-whatsapp').value);
             const isAmb = document.getElementById('survey-ambassador-optin').checked;
-            const fullPhone = rawWa.startsWith('54') ? rawWa : '549' + rawWa;
 
-            const msg = `🎁 *¡Bono de $1.000 Activado en FlotaRed 🇦🇷!*\n• Motivo: ${motive}\n• Zona: ${zones}\n• Horario: ${schedule}\n• Socio Ref: ${window.state.refCode}\n${isAmb ? '🚀 *Embajador Activado (12% en 3 niveles: 8% + 3% + 1%)*' : ''}`;
+            const directAppLink = `${SITE_BASE_URL}/?ref=${encodeURIComponent(window.state.refCode)}`;
+            const ambCode = `EMB-${fullPhone.slice(-4)}`;
+            const ambInviteLink = `${SITE_BASE_URL}/?ref=${encodeURIComponent(ambCode)}&encuesta=1`;
+
+            const ambassadorBlock = isAmb
+                ? `\n🚀 *Embajador Activado (12% en 3 niveles: 8% + 3% + 1%)*\n👥 *Tu link para compartir a tus amigos y ganar por sus viajes:*\n${ambInviteLink}`
+                : '';
+
+            const msg = `🎁 *¡Bono de $1.000 Activado en FlotaRed 🇦🇷!*\n• Motivo: ${motive}\n• Zona: ${zones}\n• Horario: ${schedule}\n• Socio Ref: ${window.state.refCode}${ambassadorBlock}\n\n🚖 *Entrá ahora a FlotaRed para pedir tu viaje con 5% OFF + tu Bono de $1.000:*\n${directAppLink}`;
 
             await window.triggerAutomationWebhook('survey_completed', {
                 paxName: 'Nuevo Pasajero Encuesta',
                 paxPhone: fullPhone,
                 origin: zones,
+                portalLink: directAppLink,
+                ambassadorLink: ambInviteLink,
                 message: msg
             });
 
             closeSurveyModal();
-            window.showToast("🎁 ¡Bono de $1.000 y beneficios activados!");
+            window.showToast("🎁 ¡Bono de $1.000 y link de acceso enviados por WhatsApp!");
             openWhatsAppDirect(OFFICIAL_WHATSAPP, msg);
         }
 
@@ -899,6 +925,7 @@
         };
 
         window.testMakeWebhookPing = async function() {
+            const portalLink = `${SITE_BASE_URL}/?ref=${encodeURIComponent(window.state.driver.code)}`;
             window.showToast("📡 Enviando señal de prueba a Make.com...");
             const ok = await window.triggerAutomationWebhook('test_connection', {
                 paxName: 'Pasajero de Prueba',
@@ -907,7 +934,8 @@
                 driverAlias: window.state.driver.alias,
                 origin: 'Av. Santa Fe 3200, Palermo',
                 dest: 'Aeropuerto Internacional Ezeiza',
-                message: '✅ Prueba exitosa de conexión FlotaRed 🇦🇷 -> Make.com -> GREEN-API'
+                portalLink,
+                message: `✅ Prueba exitosa de conexión FlotaRed 🇦🇷 -> Make.com -> GREEN-API\n\n🔗 *Entrá a FlotaRed acá:*\n${portalLink}`
             });
             if (ok) {
                 window.showToast("✅ ¡Señal recibida por Make.com! Revisá tu WhatsApp.");
