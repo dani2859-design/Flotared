@@ -83,7 +83,7 @@
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
                     <button onclick="switchView('passenger')" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black py-3.5 px-4 rounded-2xl text-sm shadow-lg transition flex items-center justify-center space-x-2">
-                        <i class="fa-solid fa-camera"></i>
+                        <i class="fa-solid fa-mobile-screen-button"></i>
                         <span>Subir Captura y Viajar 5% OFF</span>
                     </button>
                     <button onclick="switchView('driver')" class="bg-sky-500 hover:bg-sky-400 text-slate-950 font-black py-3.5 px-4 rounded-2xl text-sm shadow-lg transition flex items-center justify-center space-x-2">
@@ -143,21 +143,35 @@
                 <div class="flex items-center justify-between border-b border-slate-800 pb-3">
                     <div>
                         <span class="text-[10px] font-black uppercase text-emerald-400">Cotizador Inteligente con Lectura Automática (OCR)</span>
-                        <h2 class="text-lg font-black text-white">Subí tu captura de Uber / DiDi y viajá 5% OFF</h2>
+                        <h2 class="text-lg font-black text-white">Elegí tu captura de Uber / DiDi y viajá 5% OFF</h2>
                     </div>
                     <span id="ref-badge-pax" class="bg-slate-800 text-sky-300 font-mono text-[10px] font-bold px-2.5 py-1 rounded-lg">
                         Socio: DANIEL-28
                     </span>
                 </div>
 
-                <!-- Paso 1: Subir Captura + Lectura Automática OCR -->
-                <div class="space-y-3">
-                    <label class="block border-2 border-dashed border-emerald-500/50 hover:border-emerald-400 bg-slate-950/70 rounded-2xl p-4 text-center cursor-pointer transition">
-                        <input type="file" id="screenshot-input" accept="image/*" onchange="handleScreenshotOCR(event)" class="hidden">
-                        <i class="fa-solid fa-cloud-arrow-up text-2xl text-emerald-400 mb-1"></i>
-                        <span class="block text-xs font-black text-white">Tocá para subir la captura de pantalla del viaje</span>
-                        <span class="block text-[10px] text-slate-400 mt-0.5">El sistema lee automáticamente el precio de la foto y te descuenta el 5%</span>
-                    </label>
+                <!-- Paso 1: Elegir Captura de Galería / Archivos O Pegar Portapapeles -->
+                <div class="space-y-2.5">
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                        <!-- Botón Principal: Abre Galería / Capturas de Pantalla / Archivos (sin forzar cámara) -->
+                        <label class="sm:col-span-2 border-2 border-dashed border-emerald-500/50 hover:border-emerald-400 bg-slate-950/70 rounded-2xl p-3.5 text-center cursor-pointer transition flex flex-col items-center justify-center">
+                            <input type="file" id="screenshot-input" accept="image/png, image/jpeg, image/webp, .png, .jpg, .jpeg, .webp" onchange="handleScreenshotOCR(event)" class="hidden">
+                            <i class="fa-solid fa-images text-2xl text-emerald-400 mb-1"></i>
+                            <span class="block text-xs font-black text-white">Elegir Captura de Pantalla (Galería / Archivos)</span>
+                            <span class="block text-[10px] text-slate-400 mt-0.5">Lee solo el precio de la captura y aplica 5% OFF</span>
+                        </label>
+
+                        <!-- Botón Secundario: Pegar captura recién copiada o ingresar monto directo -->
+                        <div class="flex flex-col gap-2">
+                            <button type="button" onclick="pasteScreenshotFromClipboard()" class="flex-1 bg-slate-900 hover:bg-slate-800 border border-sky-500/40 rounded-2xl p-2.5 text-center transition flex flex-col items-center justify-center">
+                                <i class="fa-solid fa-paste text-base text-sky-400 mb-0.5"></i>
+                                <span class="text-[11px] font-black text-sky-300 leading-tight">Pegar Captura Copiada</span>
+                            </button>
+                            <button type="button" onclick="toggleManualPriceEdit()" class="bg-slate-900 hover:bg-slate-800 border border-slate-700 rounded-xl py-2 px-2.5 text-[10px] font-bold text-amber-300 transition">
+                                ⌨️ Poner precio manual
+                            </button>
+                        </div>
+                    </div>
 
                     <!-- Estado OCR y Vista Previa -->
                     <div id="ocr-status-box" class="hidden bg-slate-950 border border-sky-500/40 rounded-2xl p-3 space-y-2.5">
@@ -179,9 +193,9 @@
                             <div id="ocr-candidates-list" class="flex flex-wrap gap-1.5"></div>
                         </div>
 
-                        <!-- Campo manual oculto (solo respaldo si la imagen sale recortada) -->
+                        <!-- Campo manual (respaldo o ingreso directo sin captura) -->
                         <div id="manual-price-wrapper" class="hidden pt-1">
-                            <label class="block text-[10px] font-bold text-slate-400 mb-1">Importe detectado / manual ($ ARS):</label>
+                            <label class="block text-[10px] font-bold text-slate-400 mb-1">Importe del viaje en Uber / DiDi ($ ARS):</label>
                             <input type="number" id="trip-original-price" placeholder="Ej: 12626" oninput="recalculatePassengerDiscount()" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm font-black text-white">
                         </div>
 
@@ -510,6 +524,21 @@
             }
         });
 
+        // Soporte para pegar captura con Ctrl+V / Pegar en cualquier lugar de la pantalla
+        window.addEventListener('paste', (e) => {
+            if (e.clipboardData && e.clipboardData.items) {
+                for (let item of e.clipboardData.items) {
+                    if (item.type.indexOf('image') !== -1) {
+                        const blob = item.getAsFile();
+                        if (blob) {
+                            processImageFileOCR(blob);
+                            break;
+                        }
+                    }
+                }
+            }
+        });
+
         function syncDriverAliasUI() {
             const aliasVal = window.state.driver.alias || 'daniel.aleman.flotared';
             const inputEl = document.getElementById('driver-alias-input');
@@ -554,6 +583,26 @@
             });
         }
 
+        // Pegar captura directamente desde el portapapeles del celular/PC
+        async function pasteScreenshotFromClipboard() {
+            try {
+                if (navigator.clipboard && navigator.clipboard.read) {
+                    const items = await navigator.clipboard.read();
+                    for (const item of items) {
+                        const imageType = item.types.find(t => t.startsWith('image/'));
+                        if (imageType) {
+                            const blob = await item.getType(imageType);
+                            processImageFileOCR(blob);
+                            return;
+                        }
+                    }
+                }
+                window.showToast("📋 Tocá 'Elegir Captura de Pantalla' para abrir tu Galería / Screenshots.");
+            } catch (err) {
+                window.showToast("📋 Tocá 'Elegir Captura de Pantalla' para buscarla en tu Galería.");
+            }
+        }
+
         // Recorta la franja central donde Uber/DiDi muestra las tarifas (ignora mapa y botones inferiores)
         function cropFareRegion(file) {
             return new Promise((resolve) => {
@@ -575,13 +624,16 @@
             });
         }
 
+        function handleScreenshotOCR(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            processImageFileOCR(file);
+        }
+
         // =========================================================
         // LECTURA AUTOMÁTICA INTELIGENTE DE PRECIOS UBER/DIDI (OCR)
         // =========================================================
-        async function handleScreenshotOCR(event) {
-            const file = event.target.files[0];
-            if (!file) return;
-
+        async function processImageFileOCR(file) {
             const statusBox = document.getElementById('ocr-status-box');
             const statusText = document.getElementById('ocr-status-text');
             const thumb = document.getElementById('ocr-preview-thumb');
@@ -601,13 +653,12 @@
                     const result = await Tesseract.recognize(croppedImage, 'spa');
                     const rawText = result.data.text || '';
 
-                    // Filtrar línea por línea manteniendo el orden de arriba hacia abajo (UberX seleccionado va primero)
                     const lines = rawText.split('\n');
                     const orderedFares = [];
                     const seen = new Set();
 
                     lines.forEach(line => {
-                        if (/ahorro/i.test(line)) return; // Ignorar "ARS 3,331.00 de ahorro"
+                        if (/ahorro/i.test(line)) return;
                         const cleanedLine = line.replace(/([.,]00)(?![0-9])/g, '');
                         const matches = cleanedLine.match(/(?:\$|ARS)\s*([0-9]{1,3}(?:[.,][0-9]{3})+|[0-9]{4,6})/gi);
                         if (matches) {
@@ -654,6 +705,8 @@
         }
 
         function toggleManualPriceEdit() {
+            document.getElementById('ocr-status-box').classList.remove('hidden');
+            document.getElementById('ocr-status-text').innerHTML = '<i class="fa-solid fa-keyboard text-amber-400 mr-1.5"></i>Ingresá el precio de Uber / DiDi:';
             document.getElementById('manual-price-wrapper').classList.remove('hidden');
             document.getElementById('trip-original-price').focus();
         }
