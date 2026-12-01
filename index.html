@@ -8,7 +8,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-    <!-- Tesseract.js para lectura automática (OCR) del importe desde la captura -->
+    <!-- Tesseract.js para lectura automática (OCR) ultra rápida del importe -->
     <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
     <style>
         body { font-family: 'Inter', sans-serif; background-color: #060b14; color: #f8fafc; }
@@ -62,7 +62,6 @@
         <!-- VISTA 1: INICIO / PRESENTACIÓN Y REGLAS TRANSPARENTES     -->
         <!-- ========================================================= -->
         <section id="view-home" class="space-y-5">
-            <!-- Hero Principal -->
             <div class="glass-panel rounded-3xl p-5 sm:p-6 space-y-4 border-sky-500/30 shadow-2xl">
                 <div class="flex flex-wrap items-center gap-2">
                     <span class="bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-[10px] font-black uppercase px-2.5 py-0.5 rounded-full">
@@ -142,7 +141,7 @@
             <div class="glass-panel rounded-3xl p-5 space-y-4 border-emerald-500/30">
                 <div class="flex items-center justify-between border-b border-slate-800 pb-3">
                     <div>
-                        <span class="text-[10px] font-black uppercase text-emerald-400">Cotizador Inteligente con Lectura Automática (OCR)</span>
+                        <span class="text-[10px] font-black uppercase text-emerald-400">Cotizador Inteligente con Lectura Instantánea</span>
                         <h2 class="text-lg font-black text-white">Elegí tu captura de Uber / DiDi y viajá 5% OFF</h2>
                     </div>
                     <span id="ref-badge-pax" class="bg-slate-800 text-sky-300 font-mono text-[10px] font-bold px-2.5 py-1 rounded-lg">
@@ -153,15 +152,13 @@
                 <!-- Paso 1: Elegir Captura de Galería / Archivos O Pegar Portapapeles -->
                 <div class="space-y-2.5">
                     <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                        <!-- Botón Principal: Abre Galería / Capturas de Pantalla / Archivos (sin forzar cámara) -->
                         <label class="sm:col-span-2 border-2 border-dashed border-emerald-500/50 hover:border-emerald-400 bg-slate-950/70 rounded-2xl p-3.5 text-center cursor-pointer transition flex flex-col items-center justify-center">
                             <input type="file" id="screenshot-input" accept="image/png, image/jpeg, image/webp, .png, .jpg, .jpeg, .webp" onchange="handleScreenshotOCR(event)" class="hidden">
                             <i class="fa-solid fa-images text-2xl text-emerald-400 mb-1"></i>
                             <span class="block text-xs font-black text-white">Elegir Captura de Pantalla (Galería / Archivos)</span>
-                            <span class="block text-[10px] text-slate-400 mt-0.5">Lee solo el precio de la captura y aplica 5% OFF</span>
+                            <span class="block text-[10px] text-slate-400 mt-0.5">Lectura instantánea (&lt;1s) y 5% OFF automático</span>
                         </label>
 
-                        <!-- Botón Secundario: Pegar captura recién copiada o ingresar monto directo -->
                         <div class="flex flex-col gap-2">
                             <button type="button" onclick="pasteScreenshotFromClipboard()" class="flex-1 bg-slate-900 hover:bg-slate-800 border border-sky-500/40 rounded-2xl p-2.5 text-center transition flex flex-col items-center justify-center">
                                 <i class="fa-solid fa-paste text-base text-sky-400 mb-0.5"></i>
@@ -179,7 +176,7 @@
                             <div class="flex items-center gap-2 min-w-0">
                                 <img id="ocr-preview-thumb" src="" alt="Captura" class="hidden w-10 h-14 object-cover rounded-lg border border-slate-700 shrink-0">
                                 <span id="ocr-status-text" class="font-bold text-sky-300">
-                                    <i class="fa-solid fa-spinner fa-spin mr-1.5"></i>Leyendo importe desde la captura...
+                                    <i class="fa-solid fa-bolt fa-beat-fade mr-1.5 text-amber-400"></i>Detectando tarifa al instante...
                                 </span>
                             </div>
                             <button type="button" onclick="toggleManualPriceEdit()" class="text-[10px] font-bold text-amber-300 underline shrink-0">
@@ -187,16 +184,16 @@
                             </button>
                         </div>
 
-                        <!-- Opciones detectadas en la captura (para elegir en 1 toque si hay más de una tarifa) -->
+                        <!-- Opciones detectadas en la captura -->
                         <div id="ocr-candidates-bar" class="hidden flex flex-wrap items-center gap-1.5 pt-0.5">
                             <span class="text-[10px] text-slate-400 font-bold">Montos leídos:</span>
                             <div id="ocr-candidates-list" class="flex flex-wrap gap-1.5"></div>
                         </div>
 
-                        <!-- Campo manual (respaldo o ingreso directo sin captura) -->
+                        <!-- Campo manual -->
                         <div id="manual-price-wrapper" class="hidden pt-1">
                             <label class="block text-[10px] font-bold text-slate-400 mb-1">Importe del viaje en Uber / DiDi ($ ARS):</label>
-                            <input type="number" id="trip-original-price" placeholder="Ej: 12626" oninput="recalculatePassengerDiscount()" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm font-black text-white">
+                            <input type="number" id="trip-original-price" placeholder="Ej: 12333" oninput="recalculatePassengerDiscount()" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm font-black text-white">
                         </div>
 
                         <!-- Resultado 5% OFF -->
@@ -283,7 +280,6 @@
         <!-- VISTA 3: PANEL DEL CHOFER (GUARDIA, LLEGADA, T-10 Y API)  -->
         <!-- ========================================================= -->
         <section id="view-driver" class="hidden space-y-5">
-            <!-- Resumen de Cuenta y Retención 6% -->
             <div class="glass-panel rounded-3xl p-5 space-y-4 border-sky-500/30">
                 <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
                     <div>
@@ -366,7 +362,7 @@
                     </button>
                 </div>
 
-                <!-- Viaje Asignado Actual (Con Botón Avisar que Llegué) -->
+                <!-- Viaje Asignado Actual -->
                 <div class="bg-slate-950 border border-emerald-500/40 rounded-2xl p-4 space-y-3">
                     <div class="flex items-start justify-between gap-2">
                         <div>
@@ -390,11 +386,11 @@
                     </div>
                 </div>
 
-                <!-- Alerta T-10 Minutos (Cero especulación: mismo 6%, premio Sello Prioridad Aeropuertos) -->
+                <!-- Alerta T-10 Minutos -->
                 <div id="t10-rescue-card" class="bg-rose-950/30 border border-rose-500/50 rounded-2xl p-4 space-y-2.5 pulse-alert">
                     <div class="flex items-center justify-between">
                         <span class="text-[10px] font-black uppercase text-rose-300">
-                            🚨 ALERTA T - 10 MIN • RESCATE PRIORITARIO
+                            🚨 ALERTA RESCATE T - 10 MIN • PRIORITARIO
                         </span>
                         <span class="bg-amber-400 text-slate-950 text-[10px] font-black px-2 py-0.5 rounded">
                             +1 SELLO EZEIZA/AEP ✈️
@@ -507,7 +503,22 @@
             }
         };
 
-        // Detectar si viene desde QR de encuesta y sincronizar alias
+        // Precarga del motor OCR en segundo plano para lectura instantánea (<1s)
+        let fastOcrWorkerPromise = null;
+        function initFastOcrWorker() {
+            if (!fastOcrWorkerPromise && typeof Tesseract !== 'undefined') {
+                fastOcrWorkerPromise = (async () => {
+                    const worker = await Tesseract.createWorker('eng');
+                    await worker.setParameters({
+                        tessedit_char_whitelist: '0123456789.,$ARSahor ',
+                        tessedit_pageseg_mode: '6'
+                    });
+                    return worker;
+                })().catch(() => null);
+            }
+            return fastOcrWorkerPromise;
+        }
+
         window.addEventListener('DOMContentLoaded', () => {
             document.getElementById('ref-badge-pax').textContent = `Socio: ${window.state.refCode}`;
             syncDriverAliasUI();
@@ -522,9 +533,10 @@
                     height: 140
                 });
             }
+            // Inicia descarga ligera de Tesseract en segundo plano 400ms después de cargar
+            setTimeout(initFastOcrWorker, 400);
         });
 
-        // Soporte para pegar captura con Ctrl+V / Pegar en cualquier lugar de la pantalla
         window.addEventListener('paste', (e) => {
             if (e.clipboardData && e.clipboardData.items) {
                 for (let item of e.clipboardData.items) {
@@ -581,9 +593,9 @@
             ['home', 'passenger', 'driver'].forEach(v => {
                 document.getElementById(`view-${v}`).classList.toggle('hidden', v !== viewName);
             });
+            if (viewName === 'passenger') initFastOcrWorker();
         }
 
-        // Pegar captura directamente desde el portapapeles del celular/PC
         async function pasteScreenshotFromClipboard() {
             try {
                 if (navigator.clipboard && navigator.clipboard.read) {
@@ -603,21 +615,29 @@
             }
         }
 
-        // Recorta la franja central donde Uber/DiDi muestra las tarifas (ignora mapa y botones inferiores)
-        function cropFareRegion(file) {
+        // Recorte ultrarrápido: solo el bloque derecho de precios (42% a 100% ancho, 28% a 78% alto) escalado a 420px
+        function cropFareRegionFast(file) {
             return new Promise((resolve) => {
                 const img = new Image();
                 img.onload = () => {
+                    const startX = Math.floor(img.width * 0.42);
+                    const cropW = Math.floor(img.width * 0.58);
+                    const startY = Math.floor(img.height * 0.28);
+                    const cropH = Math.floor(img.height * 0.50);
+
+                    const targetW = 420;
+                    const scale = targetW / cropW;
+                    const targetH = Math.round(cropH * scale);
+
                     const canvas = document.createElement('canvas');
-                    const startY = Math.floor(img.height * 0.34);
-                    const cropH = Math.floor(img.height * 0.44);
-                    canvas.width = img.width * 2;
-                    canvas.height = cropH * 2;
+                    canvas.width = targetW;
+                    canvas.height = targetH;
                     const ctx = canvas.getContext('2d');
                     ctx.fillStyle = '#ffffff';
-                    ctx.fillRect(0, 0, canvas.width, canvas.height);
-                    ctx.drawImage(img, 0, startY, img.width, cropH, 0, 0, canvas.width, canvas.height);
-                    resolve(canvas.toDataURL('image/png'));
+                    ctx.fillRect(0, 0, targetW, targetH);
+                    ctx.filter = 'grayscale(100%) contrast(185%) brightness(110%)';
+                    ctx.drawImage(img, startX, startY, cropW, cropH, 0, 0, targetW, targetH);
+                    resolve(canvas.toDataURL('image/jpeg', 0.85));
                 };
                 img.onerror = () => resolve(file);
                 img.src = URL.createObjectURL(file);
@@ -631,9 +651,10 @@
         }
 
         // =========================================================
-        // LECTURA AUTOMÁTICA INTELIGENTE DE PRECIOS UBER/DIDI (OCR)
+        // LECTURA AUTOMÁTICA ULTRA RÁPIDA DE PRECIOS UBER/DIDI
         // =========================================================
         async function processImageFileOCR(file) {
+            const t0 = performance.now();
             const statusBox = document.getElementById('ocr-status-box');
             const statusText = document.getElementById('ocr-status-text');
             const thumb = document.getElementById('ocr-preview-thumb');
@@ -645,22 +666,32 @@
             candList.innerHTML = '';
             thumb.src = URL.createObjectURL(file);
             thumb.classList.remove('hidden');
-            statusText.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-1.5"></i>Leyendo tarifa real de la captura...';
+            statusText.innerHTML = '<i class="fa-solid fa-bolt fa-beat-fade mr-1.5 text-amber-400"></i>Detectando tarifa al instante...';
 
             try {
                 if (typeof Tesseract !== 'undefined') {
-                    const croppedImage = await cropFareRegion(file);
-                    const result = await Tesseract.recognize(croppedImage, 'spa');
-                    const rawText = result.data.text || '';
+                    const [croppedImage, worker] = await Promise.all([
+                        cropFareRegionFast(file),
+                        initFastOcrWorker()
+                    ]);
+
+                    let rawText = '';
+                    if (worker) {
+                        const result = await worker.recognize(croppedImage);
+                        rawText = result.data.text || '';
+                    } else {
+                        const fallbackRes = await Tesseract.recognize(croppedImage, 'eng');
+                        rawText = fallbackRes.data.text || '';
+                    }
 
                     const lines = rawText.split('\n');
                     const orderedFares = [];
                     const seen = new Set();
 
                     lines.forEach(line => {
-                        if (/ahorro/i.test(line)) return;
+                        if (/ahor/i.test(line)) return;
                         const cleanedLine = line.replace(/([.,]00)(?![0-9])/g, '');
-                        const matches = cleanedLine.match(/(?:\$|ARS)\s*([0-9]{1,3}(?:[.,][0-9]{3})+|[0-9]{4,6})/gi);
+                        const matches = cleanedLine.match(/(?:\$|ARS)?\s*([0-9]{1,3}(?:[.,][0-9]{3})+|[0-9]{4,6})/gi);
                         if (matches) {
                             matches.forEach(m => {
                                 const val = parseInt(m.replace(/[^0-9]/g, ''), 10);
@@ -673,8 +704,9 @@
                     });
 
                     if (orderedFares.length > 0) {
+                        const elapsedSec = ((performance.now() - t0) / 1000).toFixed(1);
                         const primarySelectedFare = orderedFares[0];
-                        selectDetectedPrice(primarySelectedFare);
+                        selectDetectedPrice(primarySelectedFare, elapsedSec);
 
                         if (orderedFares.length > 1) {
                             candBar.classList.remove('hidden');
@@ -698,9 +730,10 @@
             }
         }
 
-        function selectDetectedPrice(amount) {
+        function selectDetectedPrice(amount, elapsedSec) {
             document.getElementById('trip-original-price').value = amount;
-            document.getElementById('ocr-status-text').innerHTML = `<i class="fa-solid fa-circle-check text-emerald-400 mr-1.5"></i>Tarifa App seleccionada: $${amount.toLocaleString('es-AR')}`;
+            const speedBadge = elapsedSec ? ` <span class="text-[10px] text-slate-400 font-normal">(${elapsedSec}s)</span>` : '';
+            document.getElementById('ocr-status-text').innerHTML = `<i class="fa-solid fa-circle-check text-emerald-400 mr-1.5"></i>Tarifa App: $${amount.toLocaleString('es-AR')}${speedBadge}`;
             recalculatePassengerDiscount();
         }
 
