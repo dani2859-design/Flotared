@@ -1,624 +1,699 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>FlotaRed | La Red Colaborativa de Choferes de CABA y AMBA</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-  <style>
-    body { font-family: 'Inter', sans-serif; background-color: #060b14; color: #f8fafc; }
-    .celeste-glow { box-shadow: 0 0 25px rgba(56, 189, 248, 0.25); }
-    .glass-card { background: rgba(15, 23, 42, 0.85); border: 1px solid rgba(56, 189, 248, 0.2); backdrop-filter: blur(12px); }
-    .tab-active { background-color: #0284c7; color: #ffffff; border-color: #38bdf8; }
-    @media print {
-      body * { visibility: hidden; }
-      #print-poster-area, #print-poster-area * { visibility: visible; }
-      #print-poster-area { position: fixed; left: 0; top: 0; width: 100%; background: white !important; color: black !important; padding: 20px; }
-    }
-  </style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FlotaRed 🇦🇷 — Red Colaborativa de Choferes y Traslados Programados</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <!-- Tesseract.js para lectura automática (OCR) del importe desde la captura -->
+    <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #060b14; color: #f8fafc; }
+        .glass-panel { background: rgba(15, 23, 42, 0.88); backdrop-filter: blur(12px); border: 1px solid rgba(56, 189, 248, 0.2); }
+        .pulse-alert { animation: pulseBorder 1.8s infinite; }
+        @keyframes pulseBorder {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(244, 63, 94, 0.5); }
+            50% { box-shadow: 0 0 0 8px rgba(244, 63, 94, 0); }
+        }
+    </style>
 </head>
 <body class="min-h-screen flex flex-col">
 
-  <!-- BARRA SUPERIOR -->
-  <header class="sticky top-0 z-40 bg-slate-950/90 border-b border-sky-500/25 backdrop-blur-md">
-    <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
-      <div class="flex items-center gap-2.5 cursor-pointer" onclick="switchView('home')">
-        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-sky-400 to-blue-600 flex items-center justify-center font-black text-slate-950 text-lg shadow-md">F</div>
-        <div>
-          <span class="font-black text-xl tracking-tight text-white">FLOTA<span class="text-sky-400">RED</span></span>
-          <span class="hidden sm:inline-block ml-2 text-[11px] font-semibold px-2 py-0.5 rounded-full bg-sky-500/15 text-sky-300 border border-sky-400/30">CABA • AMBA</span>
-        </div>
-      </div>
-
-      <nav class="flex flex-wrap items-center gap-2 text-xs sm:text-sm font-semibold">
-        <button onclick="switchView('home')" id="nav-home" class="px-3 py-1.5 rounded-lg border border-slate-700 hover:border-sky-400 transition tab-active">Inicio</button>
-        <button onclick="switchView('panel')" id="nav-panel" class="px-3 py-1.5 rounded-lg border border-slate-700 hover:border-sky-400 transition">Mi Panel & Billetera</button>
-        <button onclick="switchView('viajes')" id="nav-viajes" class="px-3 py-1.5 rounded-lg border border-slate-700 hover:border-sky-400 transition">Bolsa de Viajes</button>
-        <button onclick="switchView('encuesta')" id="nav-encuesta" class="px-3 py-1.5 rounded-lg border border-emerald-500/50 bg-emerald-950/40 text-emerald-300 hover:bg-emerald-900/50 transition">👁️ Vista Pasajero ($1.000)</button>
-      </nav>
-    </div>
-  </header>
-
-  <!-- CONTENIDO PRINCIPAL -->
-  <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-6">
-
-    <!-- ==================== VISTA 1: PORTADA Y REGISTRO ==================== -->
-    <section id="view-home" class="space-y-10">
-      <!-- HERO -->
-      <div class="glass-card rounded-3xl p-6 sm:p-10 celeste-glow relative overflow-hidden">
-        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-sky-500/15 border border-sky-400/30 text-sky-300 text-xs font-bold mb-4">
-          🇦🇷 MOVIMIENTO DE CHOFERES INDEPENDIENTES • AUTOS 2022+
-        </div>
-        <h1 class="text-3xl sm:text-5xl font-black tracking-tight leading-tight text-white max-w-3xl">
-          Dejá de regalar el 30% a las apps. <span class="text-sky-400">Quedate con el 80% al 100%</span> y ganá regalías de por vida.
-        </h1>
-        <p class="mt-4 text-slate-300 text-base sm:text-lg max-w-2xl leading-relaxed">
-          La primera red colaborativa de CABA y AMBA donde los pasajeros que captás con tu cartel QR en el auto son <strong>tuyos</strong>, y los colegas que invitás te generan ingresos en cada viaje.
-        </p>
-
-        <!-- ESQUEMA DE REPARTO TRANSPARENTE 80 / 10 / 4 / 6 -->
-        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mt-8">
-          <div class="bg-slate-900/90 border border-sky-400/40 rounded-2xl p-4">
-            <div class="text-2xl sm:text-3xl font-black text-sky-400">80%</div>
-            <div class="text-xs sm:text-sm font-bold text-white mt-1">Neto al Chofer</div>
-            <p class="text-xs text-slate-400 mt-1">Cobrás el 100% directo del pasajero y conservás el 80% limpio (o hasta 100% como Fundador).</p>
-          </div>
-          <div class="bg-slate-900/90 border border-emerald-400/40 rounded-2xl p-4">
-            <div class="text-2xl sm:text-3xl font-black text-emerald-400">10%</div>
-            <div class="text-xs sm:text-sm font-bold text-white mt-1">Regalía Pasajero QR</div>
-            <p class="text-xs text-slate-400 mt-1">Cobrás 10% cada vez que un pasajero captado con tu cartel QR viaja con otro colega de la red.</p>
-          </div>
-          <div class="bg-slate-900/90 border border-amber-400/40 rounded-2xl p-4">
-            <div class="text-2xl sm:text-3xl font-black text-amber-400">4%</div>
-            <div class="text-xs sm:text-sm font-bold text-white mt-1">Regalía Auto Referido</div>
-            <p class="text-xs text-slate-400 mt-1">Cobrás 4% de todos los viajes que realicen los choferes/autos que invitaste con tu código.</p>
-          </div>
-          <div class="bg-slate-900/90 border border-slate-600 rounded-2xl p-4">
-            <div class="text-2xl sm:text-3xl font-black text-slate-200">6%</div>
-            <div class="text-xs sm:text-sm font-bold text-white mt-1">Plataforma FlotaRed</div>
-            <p class="text-xs text-slate-400 mt-1">Tecnología, soporte y financiamiento de los bonos de $1.000 para tus pasajeros.</p>
-          </div>
-        </div>
-
-        <div class="mt-8 flex flex-wrap items-center gap-4">
-          <a href="#registro-fundador" class="px-6 py-3.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-black text-base transition shadow-lg">
-            Registrarme como Socio Fundador →
-          </a>
-          <button onclick="switchView('panel')" class="px-5 py-3.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-sm border border-slate-600 transition">
-            Abrir Mi Panel & Cartel QR
-          </button>
-        </div>
-      </div>
-
-      <!-- BENEFICIO FUNDADORES + REGLAMENTO RESUMIDO -->
-      <div class="grid md:grid-cols-2 gap-6">
-        <div class="glass-card rounded-2xl p-6 border-l-4 border-l-sky-400">
-          <h2 class="text-xl font-extrabold text-white">🔥 Cupo Primeros 1.000 Socios Fundadores</h2>
-          <ul class="mt-4 space-y-2.5 text-sm text-slate-300">
-            <li>✅ <strong>$5.000 de crédito inicial</strong> acreditados en tu billetera interna para operar desde el primer minuto.</li>
-            <li>✅ <strong>0% de comisión de plataforma de por vida:</strong> Si en tus primeros 15 días sumás <strong>5 pasajeros QR o 2 colegas</strong>, quedás exento del 6% para siempre.</li>
-            <li>✅ <strong>Bono de $1.000 a cargo de FlotaRed:</strong> Tu pasajero escanea tu QR, responde 5 preguntas en 20 segundos y recibe $1.000 de descuento en su primer viaje sin que vos pongas un peso.</li>
-          </ul>
-        </div>
-
-        <div class="glass-card rounded-2xl p-6 border-l-4 border-l-emerald-400">
-          <h2 class="text-xl font-extrabold text-white">🛡️ Requisitos de Calidad y Seguridad</h2>
-          <ul class="mt-4 space-y-2.5 text-sm text-slate-300">
-            <li>🚘 <strong>Vehículo 2022 en adelante:</strong> Sedán, SUV o utilitario ejecutivo en impecable estado y con aire acondicionado.</li>
-            <li>📄 <strong>Titularidad verificada:</strong> Cédula Verde a nombre del chofer o familiar directo de 1° grado (con cédula azul/autorización).</li>
-            <li>⚖️ <strong>Sin antecedentes penales</strong> y licencia profesional vigente.</li>
-            <li>💳 <strong>Cuenta Corriente Transparente:</strong> Cobrás el 100% al pasajero; las comisiones y regalías (10% QR / 4% Auto / 6% Red) se compensan automáticamente en tu saldo.</li>
-          </ul>
-        </div>
-      </div>
-
-      <!-- FORMULARIO DE ALTA -->
-      <div id="registro-fundador" class="glass-card rounded-3xl p-6 sm:p-8 max-w-3xl mx-auto">
-        <div class="flex flex-wrap items-center justify-between gap-2 mb-6">
-          <div>
-            <h2 class="text-2xl font-black text-white">Alta de Chofer Fundador</h2>
-            <p class="text-sm text-slate-400">Completá tus datos para generar tu código de referido y tu cartel QR listo para imprimir.</p>
-          </div>
-          <span id="badge-referido" class="px-3 py-1 rounded-lg bg-sky-500/20 border border-sky-400/40 text-sky-300 text-xs font-bold">
-            Invitado por: DANIEL-28
-          </span>
-        </div>
-
-        <form id="form-alta-chofer" class="grid sm:grid-cols-2 gap-4" onsubmit="registrarChofer(event)">
-          <div>
-            <label class="block text-xs font-bold text-slate-300 mb-1">Nombre y Apellido *</label>
-            <input type="text" id="reg-nombre" required placeholder="Ej: Carlos Gómez" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm focus:border-sky-400 focus:outline-none" />
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-slate-300 mb-1">WhatsApp (con código de área) *</label>
-            <input type="tel" id="reg-whatsapp" required placeholder="Ej: 11 5555-4444" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm focus:border-sky-400 focus:outline-none" />
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-slate-300 mb-1">Vehículo (Marca y Modelo) *</label>
-            <input type="text" id="reg-auto" required placeholder="Ej: Fiat Cronos / Toyota Corolla" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm focus:border-sky-400 focus:outline-none" />
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-slate-300 mb-1">Año del Vehículo (2022+) *</label>
-            <select id="reg-anio" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm focus:border-sky-400 focus:outline-none">
-              <option value="2026">2026</option>
-              <option value="2025">2025</option>
-              <option value="2024" selected>2024</option>
-              <option value="2023">2023</option>
-              <option value="2022">2022</option>
-            </select>
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-slate-300 mb-1">Patente *</label>
-            <input type="text" id="reg-patente" required placeholder="Ej: AG 123 CD" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm uppercase focus:border-sky-400 focus:outline-none" />
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-slate-300 mb-1">Zona Habitual *</label>
-            <select id="reg-zona" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm focus:border-sky-400 focus:outline-none">
-              <option>CABA Centro / Norte</option>
-              <option>CABA Oeste / Sur</option>
-              <option>Zona Norte AMBA</option>
-              <option>Zona Oeste AMBA</option>
-              <option>Zona Sur AMBA</option>
-              <option>Ezeiza / Aeroparque</option>
-            </select>
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-slate-300 mb-1">Titularidad Cédula Verde *</label>
-            <select id="reg-titularidad" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm focus:border-sky-400 focus:outline-none">
-              <option>Titular directo a mi nombre</option>
-              <option>Familiar directo 1° grado (Cónyuge/Padre/Hijo)</option>
-            </select>
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-slate-300 mb-1">Código de Colega que te invitó</label>
-            <input type="text" id="reg-padrino" value="DANIEL-28" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sky-300 font-bold text-sm uppercase focus:border-sky-400 focus:outline-none" />
-          </div>
-
-          <div class="sm:col-span-2 pt-2">
-            <button type="submit" class="w-full py-3.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-black text-base transition shadow-lg">
-              Activar Cuenta Fundadora + $5.000 de Crédito
-            </button>
-          </div>
-        </form>
-      </div>
-    </section>
-
-    <!-- ==================== VISTA 2: MI PANEL, BILLETERA Y CARTEL QR ==================== -->
-    <section id="view-panel" class="hidden space-y-6">
-      <div class="flex flex-wrap items-center justify-between gap-4 glass-card rounded-2xl p-5">
-        <div>
-          <span class="text-xs font-bold text-sky-400 uppercase tracking-wider">Panel Operativo de Socio</span>
-          <h2 class="text-2xl font-black text-white" id="panel-driver-name">Daniel Aleman</h2>
-          <p class="text-xs text-slate-400 mt-0.5">Código de Invitación: <strong class="text-sky-300" id="panel-driver-code">DANIEL-28</strong> • Padrino: <span id="panel-padrino">FUNDADOR</span></p>
-        </div>
-        <div class="flex flex-wrap gap-2">
-          <button onclick="copiarLinkInvitacion()" class="px-4 py-2 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/40 text-sky-300 font-bold text-xs transition">
-            📋 Copiar Link Invitación
-          </button>
-          <button onclick="window.print()" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs transition">
-            🖨️ Imprimir Cartel QR
-          </button>
-        </div>
-      </div>
-
-      <!-- TARJETAS DE BILLETERA Y REGALÍAS -->
-      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <div class="glass-card rounded-2xl p-4 border-t-2 border-t-sky-400">
-          <div class="text-xs text-slate-400 font-semibold">Saldo Disponible en Cuenta</div>
-          <div class="text-2xl sm:text-3xl font-black text-white mt-1" id="wallet-balance">$5.000</div>
-          <div class="text-[11px] text-sky-300 mt-1">Incluye bono bienvenida fundador</div>
-        </div>
-        <div class="glass-card rounded-2xl p-4 border-t-2 border-t-emerald-400">
-          <div class="text-xs text-slate-400 font-semibold">Regalías Pasajeros QR (10%)</div>
-          <div class="text-2xl sm:text-3xl font-black text-emerald-400 mt-1" id="wallet-qr-royalties">$0</div>
-          <div class="text-[11px] text-slate-400 mt-1"><span id="stat-qr-count">0</span> pasajeros vinculados</div>
-        </div>
-        <div class="glass-card rounded-2xl p-4 border-t-2 border-t-amber-400">
-          <div class="text-xs text-slate-400 font-semibold">Regalías Autos Referidos (4%)</div>
-          <div class="text-2xl sm:text-3xl font-black text-amber-400 mt-1" id="wallet-car-royalties">$0</div>
-          <div class="text-[11px] text-slate-400 mt-1"><span id="stat-car-count">0</span> colegas activos</div>
-        </div>
-        <div class="glass-card rounded-2xl p-4 border-t-2 border-t-purple-400">
-          <div class="text-xs text-slate-400 font-semibold">Estatus de Comisión</div>
-          <div class="text-lg sm:text-xl font-black text-purple-300 mt-1" id="stat-founder-status">6% Estándar</div>
-          <div class="text-[11px] text-slate-400 mt-1">Meta 0%: 5 QR o 2 autos (15d)</div>
-        </div>
-      </div>
-
-      <!-- MÓDULO DE CARGA DE SALDO / RETIRO DE REGALÍAS -->
-      <div class="grid lg:grid-cols-2 gap-6">
-        <div class="glass-card rounded-2xl p-5 space-y-4">
-          <h3 class="text-lg font-extrabold text-white">💳 Cargar Saldo Prepago o Retirar Regalías</h3>
-          <p class="text-xs text-slate-400 leading-relaxed">
-            Como cobrás el 100% de cada viaje directo al pasajero, tu saldo cubre las comisiones de los viajes que tomás y se recarga solo con tus regalías del <strong>10% QR</strong> y <strong>4% Autos</strong>.
-          </p>
-
-          <div class="bg-slate-900/90 border border-slate-700 rounded-xl p-3.5 flex items-center justify-between">
-            <div>
-              <div class="text-[11px] text-slate-400">Alias Oficial para Carga de Saldo</div>
-              <div class="font-mono font-bold text-sky-300 text-sm">FLOTARED.CABA.MP</div>
-            </div>
-            <button onclick="copiarTexto('FLOTARED.CABA.MP', 'Alias copiado')" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold text-white border border-slate-600">
-              Copiar Alias
-            </button>
-          </div>
-
-          <div class="flex flex-wrap gap-2">
-            <button onclick="solicitarCarga(5000)" class="flex-1 py-2.5 px-3 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-bold text-xs transition">+ Cargar $5.000</button>
-            <button onclick="solicitarCarga(10000)" class="flex-1 py-2.5 px-3 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-bold text-xs transition">+ Cargar $10.000</button>
-            <button onclick="solicitarRetiro()" class="flex-1 py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs transition">💸 Retirar (Viernes)</button>
-          </div>
-
-          <!-- HISTORIAL DE MOVIMIENTOS -->
-          <div>
-            <h4 class="text-xs font-bold text-slate-300 uppercase tracking-wider mb-2">Últimos Movimientos de Billetera</h4>
-            <div id="wallet-ledger" class="space-y-2 max-h-48 overflow-y-auto text-xs">
-              <div class="flex items-center justify-between p-2.5 rounded-lg bg-slate-900/80 border border-slate-800">
-                <div>
-                  <div class="font-semibold text-white">Bono Bienvenida Socio Fundador</div>
-                  <div class="text-[11px] text-slate-400">Crédito inicial promocional</div>
+    <!-- BARRA DE NAVEGACIÓN SUPERIOR -->
+    <header class="sticky top-0 z-40 bg-[#090d16]/95 backdrop-blur border-b border-slate-800 px-4 py-3">
+        <div class="max-w-3xl mx-auto flex items-center justify-between gap-2">
+            <div class="flex items-center space-x-2 cursor-pointer" onclick="switchView('home')">
+                <div class="w-8 h-8 rounded-xl bg-emerald-500 text-slate-950 font-black flex items-center justify-center shadow">
+                    <i class="fa-solid fa-route"></i>
                 </div>
-                <span class="font-bold text-emerald-400">+$5.000</span>
-              </div>
+                <div>
+                    <span class="font-black text-lg tracking-tight text-white">Flota<span class="text-sky-400">Red</span> 🇦🇷</span>
+                    <span class="block text-[9px] font-bold text-emerald-400 uppercase tracking-wider -mt-1">CABA & AMBA • Autos 2022+</span>
+                </div>
             </div>
-          </div>
+
+            <nav class="flex items-center gap-1.5">
+                <button onclick="switchView('passenger')" id="nav-passenger" class="px-3 py-1.5 rounded-xl text-xs font-black bg-emerald-500 text-slate-950 transition">
+                    🚖 Pedir Viaje (-5%)
+                </button>
+                <button onclick="switchView('driver')" id="nav-driver" class="px-3 py-1.5 rounded-xl text-xs font-black bg-slate-800 hover:bg-slate-700 text-sky-300 border border-sky-500/30 transition">
+                    🛡️ Mi Panel
+                </button>
+                <button onclick="openSurveyModal()" class="px-2.5 py-1.5 rounded-xl text-xs font-black bg-amber-400 text-slate-950 hover:bg-amber-300 transition" title="Encuesta Bono $1.000">
+                    🎁 $1.000
+                </button>
+            </nav>
         </div>
+    </header>
 
-        <!-- CARTEL QR PARA IMPRIMIR Y COLOCAR EN EL RESPALDO -->
-        <div id="print-poster-area" class="glass-card rounded-2xl p-6 text-center flex flex-col items-center justify-between border-2 border-sky-400/50">
-          <div>
-            <span class="inline-block px-3 py-1 rounded-full bg-sky-500/20 text-sky-300 text-xs font-black tracking-wide mb-2">
-              REGALO DE BIENVENIDA FLOTARED
-            </span>
-            <h3 class="text-2xl font-black text-white leading-tight">
-              ¡GANÁ <span class="text-emerald-400">$1.000 DE REGALO</span> PARA TU PRÓXIMO VIAJE!
-            </h3>
-            <p class="text-xs text-slate-300 mt-1.5 max-w-sm mx-auto">
-              Escaneá este QR con tu cámara, respondé 5 preguntas en 20 segundos y viajá con choferes verificados de confianza.
-            </p>
-          </div>
+    <!-- TOAST DE NOTIFICACIÓN -->
+    <div id="toast-banner" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 hidden max-w-md w-[92%] bg-slate-900 border border-emerald-500/60 text-white px-4 py-3 rounded-2xl shadow-2xl text-xs font-bold flex items-center space-x-2.5">
+        <i class="fa-solid fa-circle-check text-emerald-400 text-base shrink-0"></i>
+        <span id="toast-text">Listo</span>
+    </div>
 
-          <div class="my-4 p-3 bg-white rounded-2xl shadow-xl">
-            <div id="qrcode-container"></div>
-          </div>
+    <!-- CONTENIDO PRINCIPAL -->
+    <main class="flex-1 max-w-3xl w-full mx-auto px-4 py-5 space-y-6">
 
-          <div class="w-full">
-            <div class="text-xs font-bold text-sky-300">Chofer Anfitrión: <span id="poster-driver-code">DANIEL-28</span></div>
-            <div class="mt-3 flex flex-wrap justify-center gap-2">
-              <button onclick="switchView('encuesta')" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs transition">
-                👁️ Probar Encuesta Ahora
-              </button>
-              <button onclick="window.print()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs border border-slate-600 transition">
-                🖨️ Imprimir Cartel A4/A5
-              </button>
+        <!-- ========================================================= -->
+        <!-- VISTA 1: INICIO / PRESENTACIÓN Y REGLAS TRANSPARENTES     -->
+        <!-- ========================================================= -->
+        <section id="view-home" class="space-y-5">
+            <!-- Hero Principal -->
+            <div class="glass-panel rounded-3xl p-5 sm:p-6 space-y-4 border-sky-500/30 shadow-2xl">
+                <div class="flex flex-wrap items-center gap-2">
+                    <span class="bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-[10px] font-black uppercase px-2.5 py-0.5 rounded-full">
+                        Doble Escudo de Seguridad
+                    </span>
+                    <span class="bg-amber-500/20 border border-amber-400/40 text-amber-300 text-[10px] font-black uppercase px-2.5 py-0.5 rounded-full">
+                        Cupo 1.000 Socios Fundadores
+                    </span>
+                </div>
+
+                <h1 class="text-2xl sm:text-3xl font-black text-white leading-tight">
+                    Viajá <span class="text-emerald-400">5% más barato</span> con choferes verificados, o armá tu propia flota con <span class="text-sky-400">regalías en 3 niveles</span>.
+                </h1>
+
+                <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                    Sin tarifas dinámicas abusivas, sin cargar tarjetas de crédito ni contraseñas, y con trazabilidad total: cada pasajero ingresa invitado por un socio o embajador validado.
+                </p>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                    <button onclick="switchView('passenger')" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black py-3.5 px-4 rounded-2xl text-sm shadow-lg transition flex items-center justify-center space-x-2">
+                        <i class="fa-solid fa-camera"></i>
+                        <span>Subir Captura y Viajar 5% OFF</span>
+                    </button>
+                    <button onclick="switchView('driver')" class="bg-sky-500 hover:bg-sky-400 text-slate-950 font-black py-3.5 px-4 rounded-2xl text-sm shadow-lg transition flex items-center justify-center space-x-2">
+                        <i class="fa-solid fa-id-card-clip"></i>
+                        <span>Ingresar como Chofer / Socio</span>
+                    </button>
+                </div>
             </div>
-          </div>
-        </div>
-      </div>
-    </section>
 
-    <!-- ==================== VISTA 3: BOLSA DE VIAJES Y SIMULACIÓN DE LIQUIDACIÓN ==================== -->
-    <section id="view-viajes" class="hidden space-y-6">
-      <div class="glass-card rounded-2xl p-6 flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h2 class="text-2xl font-black text-white">Bolsa de Viajes Programados & Liquidación Automática</h2>
-          <p class="text-sm text-slate-400 mt-1">Simulá tomar un viaje de la red para ver cómo se distribuye automáticamente el <strong>80% / 10% / 4% / 6%</strong>.</p>
-        </div>
-        <button onclick="crearViajeDemo()" class="px-4 py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-black text-xs transition">
-          + Simular Nueva Reserva de Pasajero
-        </button>
-      </div>
+            <!-- Esquema Matemático Transparente (100% del Viaje) -->
+            <div class="glass-panel rounded-3xl p-5 space-y-3.5">
+                <div class="flex items-center justify-between">
+                    <h2 class="text-sm sm:text-base font-black text-white">
+                        <i class="fa-solid fa-scale-balanced text-sky-400 mr-1.5"></i>Transparencia Total: Cómo se Reparte cada Viaje
+                    </h2>
+                    <span class="text-[10px] font-black bg-slate-800 text-slate-300 px-2.5 py-1 rounded-lg">100% CLARO</span>
+                </div>
 
-      <div id="lista-viajes" class="grid md:grid-cols-2 gap-4">
-        <!-- Se puebla dinámicamente -->
-      </div>
-    </section>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
+                    <div class="bg-slate-950/90 border border-slate-800 rounded-2xl p-3 space-y-1">
+                        <span class="text-sky-400 font-black text-base block">6% FlotaRed</span>
+                        <p class="font-bold text-white">4% Plataforma + 2% Pozo</p>
+                        <p class="text-[11px] text-slate-400 leading-snug">El <strong>2%</strong> se acumula y se reparte el <strong>día 1 de cada mes</strong> entre choferes arriba del promedio según clientes y autos traídos.</p>
+                    </div>
 
-    <!-- ==================== VISTA 4: ENCUESTA PASAJERO (BONO $1.000) ==================== -->
-    <section id="view-encuesta" class="hidden max-w-xl mx-auto">
-      <div class="mb-4">
-        <button onclick="switchView('panel')" class="px-3.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold text-sky-300 border border-slate-700">
-          ← Volver a Mi Panel
-        </button>
-      </div>
+                    <div class="bg-slate-950/90 border border-emerald-500/30 rounded-2xl p-3 space-y-1">
+                        <span class="text-emerald-400 font-black text-base block">10% Red Choferes</span>
+                        <p class="font-bold text-white">6% N1 • 3% N2 • 1% N3</p>
+                        <p class="text-[11px] text-slate-400 leading-snug">Por tus pasajeros QR y colegas invitados en 3 niveles. El chofer que realiza el traslado cobra el <strong>84% limpio</strong>.</p>
+                    </div>
 
-      <div class="glass-card rounded-3xl p-6 sm:p-8 celeste-glow">
-        <div class="text-center mb-6">
-          <span class="px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-xs font-black">
-            BONO DE $1.000 ACTIVADO • CÓDIGO: <span id="survey-ref-code">DANIEL-28</span>
-          </span>
-          <h2 class="text-2xl font-black text-white mt-3">¡Reclamá tus $1.000 de regalo!</h2>
-          <p class="text-xs text-slate-300 mt-1">Respondé estas 5 preguntas rápidas (20 segundos) y reservá cuando quieras.</p>
-        </div>
-
-        <form id="form-encuesta-pasajero" class="space-y-4" onsubmit="enviarEncuestaPasajero(event)">
-          <div>
-            <label class="block text-xs font-bold text-slate-200 mb-1">1. ¿Con qué frecuencia viajás en apps o remís?</label>
-            <select required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm">
-              <option>Todos los días (trabajo/estudio)</option>
-              <option>3 a 5 veces por semana</option>
-              <option>Fines de semana / salidas</option>
-              <option>Aeropuertos / viajes largos</option>
-            </select>
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-slate-200 mb-1">2. ¿Qué es lo que más valorás en un traslado?</label>
-            <select required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm">
-              <option>Puntualidad y auto moderno limpio (2022+)</option>
-              <option>Chofer conocido y seguro</option>
-              <option>Tarifa clara sin sorpresas</option>
-            </select>
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-slate-200 mb-1">3. ¿Solés hacer reservas programadas (médico, aeropuerto, oficina)?</label>
-            <select required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm">
-              <option>Sí, varias veces al mes</option>
-              <option>De vez en cuando</option>
-              <option>Solo viajes inmediatos</option>
-            </select>
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-slate-200 mb-1">4. Tu Nombre *</label>
-            <input type="text" id="pax-nombre" required placeholder="Ej: Laura Fernández" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm" />
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-slate-200 mb-1">5. Tu WhatsApp para acreditarte el bono de $1.000 *</label>
-            <input type="tel" id="pax-whatsapp" required placeholder="Ej: 11 4444-3333" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm" />
-          </div>
-
-          <button type="submit" class="w-full py-3.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-base transition shadow-lg">
-            🎁 Activar mi Bono de $1.000 Ahora
-          </button>
-        </form>
-      </div>
-    </section>
-
-  </main>
-
-  <footer class="border-t border-slate-800/80 py-5 text-center text-xs text-slate-500">
-    FlotaRed Argentina • Red Colaborativa de Choferes CABA y AMBA • 80% Chofer | 10% Pasajero QR | 4% Auto Referido | 6% Plataforma
-  </footer>
-
-  <!-- NOTIFICACIÓN FLOTANTE -->
-  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden px-4 py-3 rounded-xl bg-sky-500 text-slate-950 font-bold text-sm shadow-2xl"></div>
-
-  <script>
-    // Estado inicial de la aplicación
-    const state = {
-      driver: {
-        name: "Daniel Aleman",
-        code: "DANIEL-28",
-        padrino: "FUNDADOR",
-        balance: 5000,
-        qrRoyalties: 0,
-        carRoyalties: 0,
-        qrCount: 0,
-        carCount: 0
-      },
-      trips: [
-        { id: "V-104", origin: "Palermo Soho", dest: "Aeroparque (AEP)", fare: 12000, qrOwner: "DANIEL-28", status: "disponible" },
-        { id: "V-105", origin: "San Isidro Centro", dest: "Microcentro CABA", fare: 18000, qrOwner: "MARCOS-14", status: "disponible" },
-        { id: "V-106", origin: "Caballito", dest: "Aeropuerto Ezeiza (EZE)", fare: 28000, qrOwner: "DANIEL-28", status: "disponible" }
-      ]
-    };
-
-    // Leer parámetros URL (?ref=... y ?encuesta=1)
-    window.addEventListener("DOMContentLoaded", () => {
-      const params = new URLSearchParams(window.location.search);
-      const ref = params.get("ref");
-      const isSurvey = params.get("encuesta");
-
-      if (ref) {
-        const cleanRef = ref.toUpperCase();
-        document.getElementById("reg-padrino").value = cleanRef;
-        document.getElementById("badge-referido").textContent = "Invitado por: " + cleanRef;
-        document.getElementById("survey-ref-code").textContent = cleanRef;
-      }
-
-      generarQR();
-      renderViajes();
-
-      if (isSurvey === "1") {
-        switchView("encuesta");
-      }
-    });
-
-    function showToast(msg) {
-      const el = document.getElementById("toast");
-      el.textContent = msg;
-      el.classList.remove("hidden");
-      setTimeout(() => el.classList.add("hidden"), 3200);
-    }
-
-    function switchView(viewName) {
-      ["home", "panel", "viajes", "encuesta"].forEach(v => {
-        document.getElementById("view-" + v).classList.add("hidden");
-        const navBtn = document.getElementById("nav-" + v);
-        if (navBtn) navBtn.classList.remove("tab-active");
-      });
-      document.getElementById("view-" + viewName).classList.remove("hidden");
-      const activeNav = document.getElementById("nav-" + viewName);
-      if (activeNav) activeNav.classList.add("tab-active");
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    }
-
-    function generarQR() {
-      const container = document.getElementById("qrcode-container");
-      container.innerHTML = "";
-      const url = `https://flotared.com/?ref=${state.driver.code}&encuesta=1`;
-      new QRCode(container, {
-        text: url,
-        width: 170,
-        height: 170,
-        colorDark: "#0f172a",
-        colorLight: "#ffffff",
-        correctLevel: QRCode.CorrectLevel.H
-      });
-    }
-
-    function registrarChofer(e) {
-      e.preventDefault();
-      const nombre = document.getElementById("reg-nombre").value.trim();
-      const padrino = document.getElementById("reg-padrino").value.trim().toUpperCase() || "DANIEL-28";
-      const firstName = nombre.split(" ")[0].toUpperCase().replace(/[^A-Z]/g, "") || "SOCIO";
-      const randomNum = Math.floor(10 + Math.random() * 89);
-
-      state.driver.name = nombre;
-      state.driver.code = `${firstName}-${randomNum}`;
-      state.driver.padrino = padrino;
-      state.driver.balance = 5000;
-
-      actualizarUI();
-      generarQR();
-      showToast(`¡Bienvenido ${nombre}! Tu código es ${state.driver.code}`);
-      switchView("panel");
-    }
-
-    function actualizarUI() {
-      document.getElementById("panel-driver-name").textContent = state.driver.name;
-      document.getElementById("panel-driver-code").textContent = state.driver.code;
-      document.getElementById("panel-padrino").textContent = state.driver.padrino;
-      document.getElementById("poster-driver-code").textContent = state.driver.code;
-      document.getElementById("survey-ref-code").textContent = state.driver.code;
-
-      document.getElementById("wallet-balance").textContent = "$" + state.driver.balance.toLocaleString("es-AR");
-      document.getElementById("wallet-qr-royalties").textContent = "$" + state.driver.qrRoyalties.toLocaleString("es-AR");
-      document.getElementById("wallet-car-royalties").textContent = "$" + state.driver.carRoyalties.toLocaleString("es-AR");
-      document.getElementById("stat-qr-count").textContent = state.driver.qrCount;
-      document.getElementById("stat-car-count").textContent = state.driver.carCount;
-
-      if (state.driver.qrCount >= 5 || state.driver.carCount >= 2) {
-        document.getElementById("stat-founder-status").textContent = "0% Fundador Activo";
-        document.getElementById("stat-founder-status").className = "text-lg sm:text-xl font-black text-emerald-400 mt-1";
-      }
-    }
-
-    function agregarMovimiento(titulo, detalle, monto, esPositivo) {
-      const ledger = document.getElementById("wallet-ledger");
-      const item = document.createElement("div");
-      item.className = "flex items-center justify-between p-2.5 rounded-lg bg-slate-900/80 border border-slate-800";
-      item.innerHTML = `
-        <div>
-          <div class="font-semibold text-white">${titulo}</div>
-          <div class="text-[11px] text-slate-400">${detalle}</div>
-        </div>
-        <span class="font-bold ${esPositivo ? 'text-emerald-400' : 'text-rose-400'}">${esPositivo ? '+' : '-'}$${Math.abs(monto).toLocaleString("es-AR")}</span>
-      `;
-      ledger.prepend(item);
-    }
-
-    function copiarTexto(texto, mensaje) {
-      navigator.clipboard.writeText(texto);
-      showToast(mensaje);
-    }
-
-    function copiarLinkInvitacion() {
-      const link = `https://flotared.com/?ref=${state.driver.code}`;
-      copiarTexto(link, "Link de invitación copiado: " + link);
-    }
-
-    function solicitarCarga(monto) {
-      state.driver.balance += monto;
-      actualizarUI();
-      agregarMovimiento("Carga de Saldo Prepago", "Acreditación simulada vía Alias FLOTARED.CABA.MP", monto, true);
-      showToast(`Se acreditaron $${monto.toLocaleString("es-AR")} en tu billetera.`);
-    }
-
-    function solicitarRetiro() {
-      if (state.driver.balance < 10000) {
-        showToast("El retiro mínimo de los viernes es de $10.000 (tu saldo actual compensa comisiones).");
-        return;
-      }
-      const retiro = state.driver.balance;
-      state.driver.balance = 0;
-      actualizarUI();
-      agregarMovimiento("Solicitud de Retiro Viernes", "Transferencia programada a tu CBU/Alias", retiro, false);
-      showToast(`Retiro solicitado por $${retiro.toLocaleString("es-AR")}.`);
-    }
-
-    function renderViajes() {
-      const container = document.getElementById("lista-viajes");
-      container.innerHTML = "";
-      state.trips.forEach(t => {
-        const net80 = Math.round(t.fare * 0.80);
-        const qr10 = Math.round(t.fare * 0.10);
-        const auto4 = Math.round(t.fare * 0.04);
-        const red6 = Math.round(t.fare * 0.06);
-
-        const card = document.createElement("div");
-        card.className = "glass-card rounded-2xl p-5 flex flex-col justify-between gap-4";
-        card.innerHTML = `
-          <div>
-            <div class="flex items-center justify-between">
-              <span class="text-xs font-black px-2.5 py-0.5 rounded bg-sky-500/20 text-sky-300">${t.id} • QR de ${t.qrOwner}</span>
-              <span class="text-xl font-black text-white">$${t.fare.toLocaleString("es-AR")}</span>
+                    <div class="bg-slate-950/90 border border-amber-500/30 rounded-2xl p-3 space-y-1">
+                        <span class="text-amber-400 font-black text-base block">12% Embajadores</span>
+                        <p class="font-bold text-white">8% N1 • 3% N2 • 1% N3</p>
+                        <p class="text-[11px] text-slate-400 leading-snug">Pasajeros directos entran con <strong>5% OFF</strong> y al recomendar activan 3 niveles (chofer cobra <strong>82% limpio</strong>).</p>
+                    </div>
+                </div>
             </div>
-            <div class="mt-3 text-sm font-bold text-slate-200">📍 ${t.origin} → 🏁 ${t.dest}</div>
-            <div class="mt-3 grid grid-cols-4 gap-1.5 text-center text-[11px] bg-slate-900/90 p-2 rounded-xl border border-slate-800">
-              <div><span class="block text-slate-400">Chofer 80%</span><strong class="text-sky-400">$${net80.toLocaleString("es-AR")}</strong></div>
-              <div><span class="block text-slate-400">QR 10%</span><strong class="text-emerald-400">$${qr10.toLocaleString("es-AR")}</strong></div>
-              <div><span class="block text-slate-400">Auto 4%</span><strong class="text-amber-400">$${auto4.toLocaleString("es-AR")}</strong></div>
-              <div><span class="block text-slate-400">Red 6%</span><strong class="text-slate-300">$${red6.toLocaleString("es-AR")}</strong></div>
+
+            <!-- Banner Encuesta Bono $1.000 -->
+            <div class="bg-gradient-to-r from-amber-500/20 via-emerald-500/20 to-sky-500/20 border border-amber-400/40 rounded-3xl p-4 flex flex-col sm:flex-row items-center justify-between gap-3">
+                <div class="space-y-0.5 text-center sm:text-left">
+                    <span class="text-[10px] font-black uppercase text-amber-300 tracking-wider">🎁 Regalo de Bienvenida + Programa Embajadores</span>
+                    <h3 class="text-sm sm:text-base font-black text-white">Respondé 4 preguntas en 20s y llevate $1.000 + tu link de Embajador (12%)</h3>
+                </div>
+                <button onclick="openSurveyModal()" class="bg-amber-400 hover:bg-amber-300 text-slate-950 font-black px-4 py-2.5 rounded-2xl text-xs shrink-0 shadow">
+                    Reclamar $1.000 Ahora
+                </button>
             </div>
-          </div>
-          <div>
-            ${t.status === "disponible"
-              ? `<button onclick="completarViaje('${t.id}')" class="w-full py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-black text-xs transition">Tomar y Completar Viaje (Cobrás $${t.fare.toLocaleString("es-AR")} en mano)</button>`
-              : `<div class="w-full py-2 text-center rounded-xl bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 font-bold text-xs">✅ Viaje Liquidado Automáticamente</div>`
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- VISTA 2: PASAJERO (COTIZADOR OCR + VIAJE EN CURSO)        -->
+        <!-- ========================================================= -->
+        <section id="view-passenger" class="hidden space-y-5">
+            <div class="glass-panel rounded-3xl p-5 space-y-4 border-emerald-500/30">
+                <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+                    <div>
+                        <span class="text-[10px] font-black uppercase text-emerald-400">Cotizador Inteligente con Lectura Automática (OCR)</span>
+                        <h2 class="text-lg font-black text-white">Subí tu captura de Uber / DiDi y viajá 5% OFF</h2>
+                    </div>
+                    <span id="ref-badge-pax" class="bg-slate-800 text-sky-300 font-mono text-[10px] font-bold px-2.5 py-1 rounded-lg">
+                        Socio: DANIEL-28
+                    </span>
+                </div>
+
+                <!-- Paso 1: Subir Captura + Lectura Automática OCR -->
+                <div class="space-y-3">
+                    <label class="block border-2 border-dashed border-emerald-500/50 hover:border-emerald-400 bg-slate-950/70 rounded-2xl p-4 text-center cursor-pointer transition">
+                        <input type="file" id="screenshot-input" accept="image/*" onchange="handleScreenshotOCR(event)" class="hidden">
+                        <i class="fa-solid fa-cloud-arrow-up text-2xl text-emerald-400 mb-1"></i>
+                        <span class="block text-xs font-black text-white">Tocá para subir la captura de pantalla del viaje</span>
+                        <span class="block text-[10px] text-slate-400 mt-0.5">El sistema lee automáticamente el precio de la foto y te descuenta el 5%</span>
+                    </label>
+
+                    <!-- Estado OCR y Vista Previa -->
+                    <div id="ocr-status-box" class="hidden bg-slate-950 border border-sky-500/40 rounded-2xl p-3 space-y-2">
+                        <div class="flex items-center justify-between text-xs">
+                            <span id="ocr-status-text" class="font-bold text-sky-300">
+                                <i class="fa-solid fa-spinner fa-spin mr-1.5"></i>Leyendo importe desde la captura...
+                            </span>
+                            <button type="button" onclick="toggleManualPriceEdit()" class="text-[10px] font-bold text-amber-300 underline">
+                                Corregir monto
+                            </button>
+                        </div>
+
+                        <!-- Campo manual oculto (solo respaldo si la imagen sale recortada) -->
+                        <div id="manual-price-wrapper" class="hidden pt-1">
+                            <label class="block text-[10px] font-bold text-slate-400 mb-1">Importe detectado / manual ($ ARS):</label>
+                            <input type="number" id="trip-original-price" placeholder="Ej: 12000" oninput="recalculatePassengerDiscount()" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm font-black text-white">
+                        </div>
+
+                        <!-- Resultado 5% OFF -->
+                        <div id="discount-result-card" class="hidden bg-emerald-950/50 border border-emerald-500/40 rounded-xl p-3 flex items-center justify-between">
+                            <div>
+                                <span class="text-[10px] text-slate-300 block">Precio App: <s id="orig-price-display">$0</s></span>
+                                <span class="text-xs font-black text-emerald-300">Tu Tarifa FlotaRed (-5% OFF):</span>
+                            </div>
+                            <span id="final-price-display" class="text-xl font-black text-emerald-400">$0</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Datos del Viaje Programado o Inmediato -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                    <div>
+                        <label class="block font-bold text-slate-300 mb-1">Tu Nombre</label>
+                        <input type="text" id="pax-name" placeholder="Ej: Laura Gómez" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2.5 text-white focus:border-emerald-500 focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block font-bold text-slate-300 mb-1">Tu WhatsApp (con característica)</label>
+                        <input type="tel" id="pax-phone" placeholder="Ej: 11 5555-4444" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2.5 text-white focus:border-emerald-500 focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block font-bold text-slate-300 mb-1">Origen (Dirección exacta)</label>
+                        <input type="text" id="pax-origin" placeholder="Ej: Av. Santa Fe 3200, Palermo" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2.5 text-white focus:border-emerald-500 focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block font-bold text-slate-300 mb-1">Destino</label>
+                        <input type="text" id="pax-dest" placeholder="Ej: Aeroparque / Ezeiza / Centro" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2.5 text-white focus:border-emerald-500 focus:outline-none">
+                    </div>
+                    <div class="sm:col-span-2">
+                        <label class="block font-bold text-slate-300 mb-1">Día y Hora del Traslado</label>
+                        <input type="datetime-local" id="pax-datetime" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2.5 text-white focus:border-emerald-500 focus:outline-none">
+                    </div>
+                </div>
+
+                <button onclick="submitPassengerRide()" class="w-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black py-3.5 px-4 rounded-2xl text-sm shadow-lg transition flex items-center justify-center space-x-2">
+                    <i class="fa-solid fa-paper-plane"></i>
+                    <span>Confirmar Solicitud de Viaje (Pago al Chofer)</span>
+                </button>
+            </div>
+
+            <!-- TARJETA VIP DE CHOFER ASIGNADO + BOTÓN MENSAJE DIRECTO AL CHOFER -->
+            <div id="assigned-driver-card" class="glass-panel rounded-3xl p-5 border-sky-500/40 space-y-3">
+                <div class="flex items-center justify-between">
+                    <span class="bg-emerald-500/20 text-emerald-300 border border-emerald-400/40 text-[10px] font-black uppercase px-2.5 py-0.5 rounded-full">
+                        <i class="fa-solid fa-shield-check mr-1"></i>Unidad Asignada y Verificada
+                    </span>
+                    <span id="trip-door-status" class="text-[10px] font-black text-sky-300 uppercase">En camino al punto</span>
+                </div>
+
+                <div class="flex items-center justify-between gap-3 bg-slate-950/90 p-3.5 rounded-2xl border border-slate-800">
+                    <div class="space-y-0.5">
+                        <h3 class="text-sm font-black text-white">Daniel Aleman <span class="text-amber-400 text-xs">★ 4.96</span></h3>
+                        <p class="text-xs text-slate-300">Fiat Cronos (2026) • Antecedentes OK</p>
+                        <span class="inline-block bg-amber-400 text-slate-950 font-mono font-black text-xs px-2 py-0.5 rounded mt-1">
+                            PATENTE: AI081VJ
+                        </span>
+                    </div>
+                    <button onclick="sendMessageToAssignedDriver()" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black px-3.5 py-3 rounded-2xl text-xs shadow transition flex flex-col items-center justify-center text-center shrink-0">
+                        <i class="fa-brands fa-whatsapp text-lg mb-0.5"></i>
+                        <span>Mensaje al Chofer</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- VISTA 3: PANEL DEL CHOFER (GUARDIA, LLEGADA, T-10 Y API)  -->
+        <!-- ========================================================= -->
+        <section id="view-driver" class="hidden space-y-5">
+            <!-- Resumen de Cuenta y Retención 6% -->
+            <div class="glass-panel rounded-3xl p-5 space-y-4 border-sky-500/30">
+                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
+                    <div>
+                        <span class="text-[10px] font-black uppercase text-sky-400">Socio Fundador Verificado</span>
+                        <h2 class="text-lg font-black text-white">Daniel Aleman • <span class="font-mono text-amber-300">DANIEL-28</span></h2>
+                    </div>
+                    <div class="text-right">
+                        <span class="text-[10px] text-slate-400 block">Retención Fija Plataforma</span>
+                        <span class="text-xs font-black text-emerald-400">6% Total (4% App + 2% Pozo Día 1)</span>
+                    </div>
+                </div>
+
+                <!-- Indicadores Rápidos -->
+                <div class="grid grid-cols-3 gap-2.5 text-center">
+                    <div class="bg-slate-950 border border-slate-800 rounded-2xl p-2.5">
+                        <span class="text-[10px] text-slate-400 block">Sellos Rescate VIP</span>
+                        <span id="vip-rescue-stamps" class="text-base font-black text-amber-400">2 Sellos ✈️</span>
+                        <span class="text-[9px] text-slate-400 block">Prioridad Ezeiza/AEP</span>
+                    </div>
+                    <div class="bg-slate-950 border border-slate-800 rounded-2xl p-2.5">
+                        <span class="text-[10px] text-slate-400 block">Red 3 Niveles</span>
+                        <span class="text-base font-black text-emerald-400">10% (6/3/1)</span>
+                        <span class="text-[9px] text-slate-400 block">Pasajeros QR + Autos</span>
+                    </div>
+                    <div class="bg-slate-950 border border-slate-800 rounded-2xl p-2.5">
+                        <span class="text-[10px] text-slate-400 block">Pozo Mensual 2%</span>
+                        <span class="text-base font-black text-sky-400">Activo ✓</span>
+                        <span class="text-[9px] text-slate-400 block">Reparto Día 1/Mes</span>
+                    </div>
+                </div>
+
+                <!-- Acciones Rápidas (QR, WhatsApp VIP, Alerta GPS y Test Webhook) -->
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                    <button onclick="toggleDriverQrBox()" class="bg-[#0d1424] hover:bg-slate-800 border border-emerald-500/30 rounded-2xl p-2.5 flex items-center justify-center space-x-1.5 text-emerald-400 font-bold text-[11px] transition-all">
+                        <i class="fa-solid fa-qrcode"></i>
+                        <span>Mi QR Socio</span>
+                    </button>
+                    <button onclick="openVipGroup()" class="bg-[#0d1424] hover:bg-slate-800 border border-sky-500/30 rounded-2xl p-2.5 flex items-center justify-center space-x-1.5 text-sky-400 font-bold text-[11px] transition-all">
+                        <i class="fa-brands fa-whatsapp text-sm"></i>
+                        <span>Grupo VIP</span>
+                    </button>
+                    <button onclick="triggerDriverSafetyAlert()" class="bg-rose-950/70 hover:bg-rose-900 border border-rose-500/50 rounded-2xl p-2.5 flex items-center justify-center space-x-1.5 text-rose-300 font-black text-[11px] transition-all">
+                        <i class="fa-solid fa-shield-halved text-rose-400"></i>
+                        <span>Alerta GPS</span>
+                    </button>
+                    <button onclick="testMakeWebhookPing()" class="bg-violet-950/70 hover:bg-violet-900 border border-violet-500/50 rounded-2xl p-2.5 flex items-center justify-center space-x-1.5 text-violet-300 font-black text-[11px] transition-all">
+                        <i class="fa-solid fa-plug-circle-check text-violet-400"></i>
+                        <span>Probar API</span>
+                    </button>
+                </div>
+
+                <!-- QR Desplegable del Chofer -->
+                <div id="driver-qr-box" class="hidden bg-white text-slate-950 rounded-2xl p-4 flex flex-col items-center text-center space-y-2">
+                    <div id="driver-qr-target"></div>
+                    <p class="text-xs font-black">Escaneá este QR para vincular al pasajero a DANIEL-28</p>
+                </div>
+            </div>
+
+            <!-- VIAJES EN CURSO / RESERVAS CON AVISO DE LLEGADA Y RESCATE T-10 -->
+            <div class="glass-panel rounded-3xl p-5 space-y-3.5">
+                <div class="flex items-center justify-between">
+                    <h3 class="text-sm sm:text-base font-black text-white">
+                        <i class="fa-solid fa-car-on text-emerald-400 mr-1.5"></i>Viajes Activos y Alertas de Rescate
+                    </h3>
+                    <button onclick="simulateRescueT10()" class="text-[10px] font-black bg-rose-500/20 border border-rose-500/40 text-rose-300 px-2.5 py-1 rounded-lg hover:bg-rose-500/30">
+                        Simular Alerta T-10
+                    </button>
+                </div>
+
+                <!-- Viaje Asignado Actual (Con Botón Avisar que Llegué) -->
+                <div class="bg-slate-950 border border-emerald-500/40 rounded-2xl p-4 space-y-3">
+                    <div class="flex items-start justify-between gap-2">
+                        <div>
+                            <span id="driver-active-badge" class="bg-sky-500/20 text-sky-300 text-[10px] font-black uppercase px-2 py-0.5 rounded">
+                                VIAJE ASIGNADO • PASAJERO VALIDADO
+                            </span>
+                            <h4 class="text-sm font-black text-white mt-1">Av. Santa Fe 3200 ➔ Aeroparque (AEP)</h4>
+                            <p class="text-xs text-slate-400">Pasajera: Laura Gómez • Neto Chofer (84%): <strong class="text-emerald-400">$11.970</strong></p>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        <button onclick="notifyDriverArrivedAtPickup('Laura Gómez', '5491155554444', 'Av. Santa Fe 3200')" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black py-2.5 px-3 rounded-xl text-xs shadow transition flex items-center justify-center space-x-1.5">
+                            <i class="fa-solid fa-location-dot"></i>
+                            <span>📍 Avisar que ya llegué al domicilio</span>
+                        </button>
+                        <button onclick="openWhatsAppDirect('5491155554444', 'Hola Laura, soy Daniel Aleman de FlotaRed (Fiat Cronos AI081VJ). Ya estoy en camino para tu traslado.')" class="bg-slate-800 hover:bg-slate-700 text-white font-bold py-2.5 px-3 rounded-xl text-xs transition flex items-center justify-center space-x-1.5">
+                            <i class="fa-brands fa-whatsapp text-emerald-400"></i>
+                            <span>💬 Mensaje al Pasajero</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Alerta T-10 Minutos (Cero especulación: mismo 6%, premio Sello Prioridad Aeropuertos) -->
+                <div id="t10-rescue-card" class="bg-rose-950/30 border border-rose-500/50 rounded-2xl p-4 space-y-2.5 pulse-alert">
+                    <div class="flex items-center justify-between">
+                        <span class="text-[10px] font-black uppercase text-rose-300">
+                            🚨 ALERTA T - 10 MIN • RESCATE PRIORITARIO
+                        </span>
+                        <span class="bg-amber-400 text-slate-950 text-[10px] font-black px-2 py-0.5 rounded">
+                            +1 SELLO EZEIZA/AEP ✈️
+                        </span>
+                    </div>
+                    <p class="text-xs font-bold text-white">Caballito (Av. Rivadavia 5100) ➔ Ezeiza • Tarifa: $26.600</p>
+                    <p class="text-[11px] text-slate-300 leading-snug">
+                        Retención fija del <strong>6%</strong> (sin especulación). Al cubrir este rescate sumás <strong>+1 Sello VIP</strong> con 2 min de prioridad exclusiva en viajes a Ezeiza y Aeroparque.
+                    </p>
+                    <button onclick="claimRescueTrip()" class="w-full bg-rose-500 hover:bg-rose-400 text-white font-black py-2.5 px-4 rounded-xl text-xs shadow transition">
+                        ⚡ Tomar Viaje en Rescate y Sumar Sello VIP
+                    </button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ========================================================= -->
+    <!-- MODAL ENCUESTA PASAJEROS + INVITACIÓN EMBAJADOR (12%)     -->
+    <!-- ========================================================= -->
+    <div id="survey-modal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-[#0d1424] border border-amber-400/40 rounded-3xl max-w-md w-full p-5 space-y-4 shadow-2xl my-auto">
+            <div class="flex items-start justify-between gap-2 border-b border-slate-800 pb-3">
+                <div>
+                    <span class="bg-amber-400 text-slate-950 text-[10px] font-black uppercase px-2.5 py-0.5 rounded-full">
+                        🎁 Bono $1.000 + Embajador 12%
+                    </span>
+                    <h3 class="text-base font-black text-white mt-1">Completá 4 datos y activá tus beneficios</h3>
+                </div>
+                <button onclick="closeSurveyModal()" class="text-slate-400 hover:text-white text-lg">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div class="space-y-2.5 text-xs">
+                <div>
+                    <label class="block font-bold text-slate-300 mb-1">1. ¿Para qué usás más el auto?</label>
+                    <select id="survey-motive" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-white">
+                        <option value="Trabajo / Oficina">Trabajo / Oficina</option>
+                        <option value="Aeropuertos (Ezeiza / Aeroparque)">Aeropuertos (Ezeiza / Aeroparque)</option>
+                        <option value="Estudio / Facultad">Estudio / Facultad</option>
+                        <option value="Médico / Salidas">Médico / Salidas</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block font-bold text-slate-300 mb-1">2. Tu zona habitual (Origen ➔ Destino)</label>
+                    <input type="text" id="survey-zones" placeholder="Ej: Caballito a Microcentro / Ezeiza" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-white">
+                </div>
+                <div>
+                    <label class="block font-bold text-slate-300 mb-1">3. Días y franja horaria en que viajás</label>
+                    <input type="text" id="survey-schedule" placeholder="Ej: Lunes a Viernes 8:00 hs" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-white">
+                </div>
+                <div>
+                    <label class="block font-bold text-slate-300 mb-1">4. Tu WhatsApp (para enviarte tu Bono de $1.000)</label>
+                    <input type="tel" id="survey-whatsapp" placeholder="Ej: 11 6666-7777" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-white">
+                </div>
+
+                <!-- Cuadro Invitación Embajador Temprano con Posibles Ganancias -->
+                <div class="bg-slate-950 border border-emerald-500/40 rounded-2xl p-3 space-y-2 mt-2">
+                    <div class="flex items-center justify-between">
+                        <span class="text-[11px] font-black text-emerald-400">🚀 Invitación a Embajador Temprano (12%)</span>
+                        <span class="text-[9px] font-bold bg-emerald-500/20 text-emerald-300 px-2 py-0.5 rounded">8% + 3% + 1%</span>
+                    </div>
+                    <p class="text-[10px] text-slate-300 leading-snug">
+                        Entrás con <strong>5% OFF</strong> y apenas recomendás a tus amigos/compañeros cobrás en 3 niveles por cada viaje que hagan:
+                    </p>
+                    <div class="grid grid-cols-3 gap-1.5 text-center text-[10px]">
+                        <div class="bg-slate-900 rounded-lg p-1.5 border border-slate-800">
+                            <span class="text-slate-400 block">5 amigos</span>
+                            <strong class="text-emerald-400">+$28.800/mes</strong>
+                        </div>
+                        <div class="bg-slate-900 rounded-lg p-1.5 border border-slate-800">
+                            <span class="text-slate-400 block">10 amigos</span>
+                            <strong class="text-emerald-400">+$57.600/mes</strong>
+                        </div>
+                        <div class="bg-slate-900 rounded-lg p-1.5 border border-slate-800">
+                            <span class="text-slate-400 block">Red 3 niveles</span>
+                            <strong class="text-amber-300">+$130.000/mes</strong>
+                        </div>
+                    </div>
+                    <label class="flex items-center space-x-2 pt-1 cursor-pointer">
+                        <input type="checkbox" id="survey-ambassador-optin" checked class="accent-emerald-500 w-4 h-4">
+                        <span class="text-[11px] font-bold text-white">Sí, activar también mi link de Embajador (12%)</span>
+                    </label>
+                </div>
+            </div>
+
+            <button onclick="submitSurvey()" class="w-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black py-3 px-4 rounded-2xl text-xs shadow-lg transition">
+                ✅ Confirmar Bono $1.000 y Activar Beneficios
+            </button>
+        </div>
+    </div>
+
+    <script>
+        const OFFICIAL_WHATSAPP = '5491159555700';
+
+        // Webhook de Make.com conectado para notificaciones automáticas de WhatsApp
+        window.FLOTARED_API_WEBHOOK = 'https://hook.us2.make.com/zr922vxqk7ensg8a0fp2ebdtngusvmc1';
+
+        window.state = {
+            refCode: new URLSearchParams(window.location.search).get('ref') || 'DANIEL-28',
+            vipStamps: 2,
+            driver: {
+                name: 'Daniel Aleman',
+                code: 'DANIEL-28',
+                car: 'Fiat Cronos (2026)',
+                plate: 'AI081VJ'
             }
-          </div>
-        `;
-        container.appendChild(card);
-      });
-    }
+        };
 
-    function completarViaje(tripId) {
-      const trip = state.trips.find(x => x.id === tripId);
-      if (!trip || trip.status !== "disponible") return;
+        // Detectar si viene desde QR de encuesta
+        window.addEventListener('DOMContentLoaded', () => {
+            document.getElementById('ref-badge-pax').textContent = `Socio: ${window.state.refCode}`;
+            if (new URLSearchParams(window.location.search).get('encuesta') === '1') {
+                openSurveyModal();
+            }
+            const qrTarget = document.getElementById('driver-qr-target');
+            if (qrTarget && typeof QRCode !== 'undefined') {
+                new QRCode(qrTarget, {
+                    text: `https://flotared.com/?ref=${encodeURIComponent(window.state.driver.code)}&encuesta=1`,
+                    width: 140,
+                    height: 140
+                });
+            }
+        });
 
-      const fee20 = Math.round(trip.fare * 0.20);
-      const qr10 = Math.round(trip.fare * 0.10);
+        window.showToast = function(msg) {
+            const banner = document.getElementById('toast-banner');
+            document.getElementById('toast-text').textContent = msg;
+            banner.classList.remove('hidden');
+            setTimeout(() => banner.classList.add('hidden'), 4200);
+        };
 
-      trip.status = "completado";
-      state.driver.balance -= fee20;
-      agregarMovimiento(`Comisión 20% Viaje ${trip.id}`, `Cobraste $${trip.fare.toLocaleString("es-AR")} al pasajero`, fee20, false);
+        function switchView(viewName) {
+            ['home', 'passenger', 'driver'].forEach(v => {
+                document.getElementById(`view-${v}`).classList.toggle('hidden', v !== viewName);
+            });
+        }
 
-      if (trip.qrOwner === state.driver.code) {
-        state.driver.balance += qr10;
-        state.driver.qrRoyalties += qr10;
-        agregarMovimiento(`Regalía 10% Pasajero Propio (${trip.id})`, "Acreditación automática por cliente QR", qr10, true);
-      }
+        // =========================================================
+        // LECTURA AUTOMÁTICA DE PRECIO DESDE CAPTURA (OCR TESSERACT)
+        // =========================================================
+        async function handleScreenshotOCR(event) {
+            const file = event.target.files[0];
+            if (!file) return;
 
-      actualizarUI();
-      renderViajes();
-      showToast(`Viaje ${trip.id} liquidado: conservaste el 80% neto en mano.`);
-    }
+            const statusBox = document.getElementById('ocr-status-box');
+            const statusText = document.getElementById('ocr-status-text');
+            statusBox.classList.remove('hidden');
+            statusText.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-1.5"></i>Leyendo importe desde la captura...';
 
-    function crearViajeDemo() {
-      const num = 107 + state.trips.length;
-      state.trips.unshift({
-        id: "V-" + num,
-        origin: "Belgrano R",
-        dest: "Puerto Madero",
-        fare: 15000,
-        qrOwner: state.driver.code,
-        status: "disponible"
-      });
-      renderViajes();
-      showToast("Nueva reserva publicada en la bolsa.");
-    }
+            try {
+                if (typeof Tesseract !== 'undefined') {
+                    const result = await Tesseract.recognize(file, 'spa');
+                    const text = result.data.text || '';
+                    // Buscar montos argentinos tipo $ 12.500 o ARS 14500
+                    const matches = text.match(/(?:\$|ARS)\s*([0-9]{1,3}(?:[.,][0-9]{3})+|[0-9]{4,6})/gi);
+                    let detected = 0;
+                    if (matches && matches.length > 0) {
+                        const nums = matches.map(m => parseInt(m.replace(/[^0-9]/g, ''), 10)).filter(n => n >= 2000 && n <= 300000);
+                        if (nums.length > 0) detected = Math.max(...nums);
+                    }
 
-    function enviarEncuestaPasajero(e) {
-      e.preventDefault();
-      const paxName = document.getElementById("pax-nombre").value.trim();
-      state.driver.qrCount += 1;
-      actualizarUI();
-      showToast(`¡Bono de $1.000 activado para ${paxName}! Pasajero vinculado a tu QR.`);
-      e.target.reset();
-      switchView("panel");
-    }
-  </script>
+                    if (detected > 0) {
+                        document.getElementById('trip-original-price').value = detected;
+                        statusText.innerHTML = `<i class="fa-solid fa-circle-check text-emerald-400 mr-1.5"></i>Importe detectado: $${detected.toLocaleString('es-AR')}`;
+                        recalculatePassengerDiscount();
+                        return;
+                    }
+                }
+                throw new Error('No se detectó número claro');
+            } catch (e) {
+                statusText.innerHTML = '<i class="fa-solid fa-pen-to-square text-amber-400 mr-1.5"></i>Ingresá el importe que figura en tu captura:';
+                document.getElementById('manual-price-wrapper').classList.remove('hidden');
+                document.getElementById('trip-original-price').focus();
+            }
+        }
+
+        function toggleManualPriceEdit() {
+            document.getElementById('manual-price-wrapper').classList.remove('hidden');
+            document.getElementById('trip-original-price').focus();
+        }
+
+        function recalculatePassengerDiscount() {
+            const orig = parseFloat(document.getElementById('trip-original-price').value) || 0;
+            const card = document.getElementById('discount-result-card');
+            if (orig > 0) {
+                const discounted = Math.round(orig * 0.95);
+                document.getElementById('orig-price-display').textContent = '$' + orig.toLocaleString('es-AR');
+                document.getElementById('final-price-display').textContent = '$' + discounted.toLocaleString('es-AR');
+                card.classList.remove('hidden');
+            } else {
+                card.classList.add('hidden');
+            }
+        }
+
+        // =========================================================
+        // SOLICITUD DE VIAJE Y COMUNICACIÓN PASAJERO <-> CHOFER
+        // =========================================================
+        async function submitPassengerRide() {
+            const name = document.getElementById('pax-name').value.trim() || 'Pasajero FlotaRed';
+            const phone = document.getElementById('pax-phone').value.trim().replace(/[^0-9]/g, '') || OFFICIAL_WHATSAPP;
+            const origin = document.getElementById('pax-origin').value.trim() || 'Origen a confirmar';
+            const dest = document.getElementById('pax-dest').value.trim() || 'Destino a confirmar';
+            const finalFare = document.getElementById('final-price-display').textContent || '$0';
+
+            const msg = `🚖 *Nueva Solicitud FlotaRed (-5% OFF)*\n• Pasajero: ${name}\n• Origen: ${origin}\n• Destino: ${dest}\n• Tarifa Final (-5%): ${finalFare}\n• Referido por: ${window.state.refCode}`;
+
+            await window.triggerAutomationWebhook('new_ride_request', {
+                paxName: name,
+                paxPhone: phone.startsWith('54') ? phone : '549' + phone,
+                origin,
+                dest,
+                message: msg
+            });
+
+            window.showToast("✅ Viaje solicitado. Unidad verificada asignada abajo.");
+            openWhatsAppDirect(OFFICIAL_WHATSAPP, msg);
+        }
+
+        function sendMessageToAssignedDriver() {
+            const msg = `Hola Daniel (FlotaRed - Fiat Cronos AI081VJ), te escribo por mi traslado asignado para coordinar la salida.`;
+            openWhatsAppDirect(OFFICIAL_WHATSAPP, msg);
+        }
+
+        async function notifyDriverArrivedAtPickup(paxName, paxPhone, origin) {
+            const msg = `📍 *FlotaRed 🇦🇷 — Tu chofer ya llegó al domicilio*\nHola ${paxName}, soy *${window.state.driver.name}* (${window.state.driver.car} • Patente *${window.state.driver.plate}*). Ya estoy aguardando en *${origin}*.`;
+
+            document.getElementById('driver-active-badge').textContent = 'EN PUERTA / DOMICILIO ✓';
+            document.getElementById('trip-door-status').textContent = '📍 Chofer en puerta';
+
+            await window.triggerAutomationWebhook('driver_arrived_pickup', {
+                paxName,
+                paxPhone,
+                driverName: window.state.driver.name,
+                origin,
+                message: msg
+            });
+
+            window.showToast("📍 Aviso de llegada en puerta enviado al pasajero.");
+            openWhatsAppDirect(paxPhone, msg);
+        }
+
+        // =========================================================
+        // RESCATE T-10 (SELLO AEROPUERTOS) Y CONTROLES CHOFER
+        // =========================================================
+        function claimRescueTrip() {
+            window.state.vipStamps += 1;
+            document.getElementById('vip-rescue-stamps').textContent = `${window.state.vipStamps} Sellos ✈️`;
+            document.getElementById('t10-rescue-card').classList.remove('pulse-alert');
+            window.showToast("✈️ ¡Rescate tomado! Sumaste +1 Sello VIP para prioridad en Ezeiza y Aeroparque.");
+        }
+
+        async function simulateRescueT10() {
+            const msg = `🚨 *ALERTA RESCATE T-10 MIN — FlotaRed*\nTraslado Caballito ➔ Ezeiza ($26.600). Retención fija 6% + *1 Sello VIP Prioridad Ezeiza/Aeroparque*.`;
+            await window.triggerAutomationWebhook('driver_10min_rescue', {
+                paxName: 'Guardia VIP Choferes',
+                paxPhone: OFFICIAL_WHATSAPP,
+                origin: 'Av. Rivadavia 5100, Caballito',
+                dest: 'Aeropuerto Ezeiza',
+                message: msg
+            });
+            window.showToast("🚨 Alerta T-10 disparada al Webhook y Grupo de Guardia.");
+        }
+
+        function toggleDriverQrBox() {
+            document.getElementById('driver-qr-box').classList.toggle('hidden');
+        }
+
+        function openVipGroup() {
+            openWhatsAppDirect(OFFICIAL_WHATSAPP, 'Hola, soy socio verificado FlotaRed y solicito acceso al Grupo VIP de Guardia.');
+        }
+
+        function triggerDriverSafetyAlert() {
+            const msg = `🆘 *ALERTA GPS ESCUDO FLOTARED*\nSocio: ${window.state.driver.name} (${window.state.driver.plate}) solicita seguimiento preventivo en ruta.`;
+            openWhatsAppDirect(OFFICIAL_WHATSAPP, msg);
+        }
+
+        // =========================================================
+        // ENCUESTA + EMBAJADORES (12%)
+        // =========================================================
+        function openSurveyModal() {
+            document.getElementById('survey-modal').classList.remove('hidden');
+        }
+        function closeSurveyModal() {
+            document.getElementById('survey-modal').classList.add('hidden');
+        }
+
+        async function submitSurvey() {
+            const motive = document.getElementById('survey-motive').value;
+            const zones = document.getElementById('survey-zones').value.trim() || 'CABA / AMBA';
+            const schedule = document.getElementById('survey-schedule').value.trim() || 'A confirmar';
+            const rawWa = document.getElementById('survey-whatsapp').value.trim().replace(/[^0-9]/g, '') || OFFICIAL_WHATSAPP;
+            const isAmb = document.getElementById('survey-ambassador-optin').checked;
+            const fullPhone = rawWa.startsWith('54') ? rawWa : '549' + rawWa;
+
+            const msg = `🎁 *¡Bono de $1.000 Activado en FlotaRed 🇦🇷!*\n• Motivo: ${motive}\n• Zona: ${zones}\n• Horario: ${schedule}\n• Socio Ref: ${window.state.refCode}\n${isAmb ? '🚀 *Embajador Activado (12% en 3 niveles: 8% + 3% + 1%)*' : ''}`;
+
+            await window.triggerAutomationWebhook('survey_completed', {
+                paxName: 'Nuevo Pasajero Encuesta',
+                paxPhone: fullPhone,
+                origin: zones,
+                message: msg
+            });
+
+            closeSurveyModal();
+            window.showToast("🎁 ¡Bono de $1.000 y beneficios activados!");
+            openWhatsAppDirect(OFFICIAL_WHATSAPP, msg);
+        }
+
+        function openWhatsAppDirect(phone, text) {
+            window.open(`https://wa.me/${phone}?text=${encodeURIComponent(text)}`, '_blank');
+        }
+
+        // =========================================================
+        // CONEXIÓN WEBHOOK MAKE.COM
+        // =========================================================
+        window.triggerAutomationWebhook = function(eventType, payload) {
+            if (!window.FLOTARED_API_WEBHOOK) return Promise.resolve(false);
+            return fetch(window.FLOTARED_API_WEBHOOK, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    event: eventType,
+                    timestamp: new Date().toISOString(),
+                    ...payload
+                })
+            })
+            .then(res => res.ok)
+            .catch(() => false);
+        };
+
+        window.testMakeWebhookPing = async function() {
+            window.showToast("📡 Enviando señal de prueba a Make.com...");
+            const ok = await window.triggerAutomationWebhook('test_connection', {
+                paxName: 'Pasajero de Prueba',
+                paxPhone: OFFICIAL_WHATSAPP,
+                driverName: window.state.driver.name,
+                origin: 'Av. Santa Fe 3200, Palermo',
+                dest: 'Aeropuerto Internacional Ezeiza',
+                message: '✅ Prueba exitosa de conexión FlotaRed 🇦🇷 -> Make.com -> GREEN-API'
+            });
+            if (ok) {
+                window.showToast("✅ ¡Señal recibida por Make.com! Revisá tu WhatsApp.");
+            } else {
+                window.showToast("⚠️ Señal enviada (verificá que Make esté en Active/ON).");
+            }
+        };
+    </script>
 </body>
 </html>
