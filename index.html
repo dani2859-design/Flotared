@@ -38,8 +38,9 @@
                 <button onclick="switchView('passenger')" id="nav-passenger" class="px-3 py-1.5 rounded-xl text-xs font-black bg-emerald-500 text-slate-950 transition">
                     🚖 Pedir Viaje (-5%)
                 </button>
-                <button onclick="switchView('driver')" id="nav-driver" class="px-3 py-1.5 rounded-xl text-xs font-black bg-slate-800 hover:bg-slate-700 text-sky-300 border border-sky-500/30 transition">
+                <button onclick="switchView('driver')" id="nav-driver" class="px-3 py-1.5 rounded-xl text-xs font-black bg-slate-800 hover:bg-slate-700 text-sky-300 border border-sky-500/30 transition relative">
                     🛡️ Mi Panel
+                    <span id="open-rides-badge" class="hidden ml-1 bg-emerald-400 text-slate-950 text-[10px] font-black px-1.5 py-0.2 rounded-full">0</span>
                 </button>
                 <button onclick="openSurveyModal()" class="px-2.5 py-1.5 rounded-xl text-xs font-black bg-amber-400 text-slate-950 hover:bg-amber-300 transition" title="Encuesta Bono $1.000">
                     🎁 $1.000
@@ -232,23 +233,23 @@
 
                 <button onclick="submitPassengerRide()" class="w-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black py-3.5 px-4 rounded-2xl text-sm shadow-lg transition flex items-center justify-center space-x-2">
                     <i class="fa-solid fa-paper-plane"></i>
-                    <span>Confirmar Solicitud de Viaje (Pago al Chofer)</span>
+                    <span>Enviar Pedido a la Flota (Todos los Autos)</span>
                 </button>
             </div>
 
             <!-- TARJETA VIP DE CHOFER ASIGNADO + RESUMEN DEL VIAJE REAL + ALIAS -->
             <div id="assigned-driver-card" class="glass-panel rounded-3xl p-5 border-sky-500/40 space-y-3">
                 <div class="flex items-center justify-between">
-                    <span class="bg-emerald-500/20 text-emerald-300 border border-emerald-400/40 text-[10px] font-black uppercase px-2.5 py-0.5 rounded-full">
-                        <i class="fa-solid fa-shield-check mr-1"></i>Unidad Asignada y Verificada
+                    <span id="pax-assignment-badge" class="bg-amber-500/20 text-amber-300 border border-amber-400/40 text-[10px] font-black uppercase px-2.5 py-0.5 rounded-full">
+                        <i class="fa-solid fa-satellite-dish mr-1"></i>Buscando móvil disponible en flota
                     </span>
-                    <span id="trip-door-status" class="text-[10px] font-black text-sky-300 uppercase">En camino al punto</span>
+                    <span id="trip-door-status" class="text-[10px] font-black text-sky-300 uppercase">En despacho</span>
                 </div>
 
                 <!-- Resumen del último viaje pedido por el pasajero -->
                 <div id="pax-active-ride-summary" class="hidden bg-emerald-950/40 border border-emerald-500/40 rounded-2xl p-3 text-xs space-y-1">
                     <div class="flex items-center justify-between">
-                        <span class="text-[10px] font-black uppercase text-emerald-400">Tu Traslado Confirmado</span>
+                        <span class="text-[10px] font-black uppercase text-emerald-400">Tu Traslado Solicitado</span>
                         <span id="pax-summary-fare" class="font-black text-emerald-300 text-sm">$0</span>
                     </div>
                     <p id="pax-summary-route" class="font-bold text-white">Origen ➔ Destino</p>
@@ -257,10 +258,10 @@
 
                 <div class="flex items-center justify-between gap-3 bg-slate-950/90 p-3.5 rounded-2xl border border-slate-800">
                     <div class="space-y-0.5 min-w-0">
-                        <h3 class="text-sm font-black text-white">Daniel Aleman <span class="text-amber-400 text-xs">★ 4.96</span></h3>
-                        <p class="text-xs text-slate-300">Fiat Cronos (2026) • Antecedentes OK</p>
+                        <h3 id="pax-assigned-driver-name" class="text-sm font-black text-white">Daniel Aleman <span class="text-amber-400 text-xs">★ 4.96</span></h3>
+                        <p id="pax-assigned-driver-car" class="text-xs text-slate-300">Fiat Cronos (2026) • Antecedentes OK</p>
                         <div class="flex flex-wrap items-center gap-1.5 pt-1">
-                            <span class="inline-block bg-amber-400 text-slate-950 font-mono font-black text-xs px-2 py-0.5 rounded">
+                            <span id="pax-assigned-driver-plate" class="inline-block bg-amber-400 text-slate-950 font-mono font-black text-xs px-2 py-0.5 rounded">
                                 PATENTE: AI081VJ
                             </span>
                         </div>
@@ -274,7 +275,7 @@
                 <!-- Bloque Alias para Transferencia Directa al Chofer -->
                 <div class="bg-slate-950/90 border border-emerald-500/30 rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-2">
                     <div class="min-w-0">
-                        <span class="text-[10px] font-bold text-slate-400 block">Alias Transferencia Directa (Titular: Daniel Aleman):</span>
+                        <span id="pax-alias-holder-label" class="text-[10px] font-bold text-slate-400 block">Alias Transferencia Directa (Titular: Daniel Aleman):</span>
                         <span id="pax-view-driver-alias" class="font-mono font-black text-xs sm:text-sm text-emerald-300 truncate block">daniel.aleman.flotared</span>
                     </div>
                     <button type="button" onclick="copyDriverAlias()" class="bg-slate-800 hover:bg-emerald-500 hover:text-slate-950 text-emerald-300 border border-emerald-500/40 font-black text-[11px] px-3 py-2 rounded-xl transition shrink-0 flex items-center gap-1.5">
@@ -286,14 +287,14 @@
         </section>
 
         <!-- ========================================================= -->
-        <!-- VISTA 3: PANEL DEL CHOFER (VIAJE REAL SINCRONIZADO)       -->
+        <!-- VISTA 3: PANEL DEL CHOFER (BOLSA GLOBAL TODOS LOS AUTOS)  -->
         <!-- ========================================================= -->
         <section id="view-driver" class="hidden space-y-5">
             <div class="glass-panel rounded-3xl p-5 space-y-4 border-sky-500/30">
                 <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
                     <div>
-                        <span class="text-[10px] font-black uppercase text-sky-400">Socio Fundador Verificado</span>
-                        <h2 class="text-lg font-black text-white">Daniel Aleman • <span class="font-mono text-amber-300">DANIEL-28</span></h2>
+                        <span class="text-[10px] font-black uppercase text-sky-400">Socio Fundador Verificado • <span id="cloud-sync-indicator" class="text-emerald-400">● Despacho Global En Vivo</span></span>
+                        <h2 id="driver-header-title" class="text-lg font-black text-white">Daniel Aleman • <span class="font-mono text-amber-300">DANIEL-28</span></h2>
                     </div>
                     <div class="text-right">
                         <span class="text-[10px] text-slate-400 block">Retención Fija Plataforma</span>
@@ -301,17 +302,31 @@
                     </div>
                 </div>
 
-                <!-- Campo Editable del Alias del Chofer para Cobros Directos -->
-                <div class="bg-slate-950/90 border border-slate-800 rounded-2xl p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                    <div class="flex-1">
-                        <label for="driver-alias-input" class="block text-[10px] font-black uppercase text-emerald-400 mb-1">
-                            <i class="fa-solid fa-building-columns mr-1"></i>Tu Alias / CVU para cobro directo del pasajero:
-                        </label>
-                        <input type="text" id="driver-alias-input" value="daniel.aleman.flotared" oninput="updateDriverAlias(this.value)" placeholder="Ej: tu.alias.mp" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-1.5 font-mono text-xs font-bold text-white focus:border-emerald-500 focus:outline-none">
+                <!-- Perfil Editable de Este Móvil (Para que cualquier colega ponga sus datos y Alias) -->
+                <div class="bg-slate-950/90 border border-slate-800 rounded-2xl p-3 space-y-2.5">
+                    <div class="flex items-center justify-between">
+                        <span class="text-[10px] font-black uppercase text-emerald-400">
+                            <i class="fa-solid fa-id-badge mr-1"></i>Datos de tu Unidad y Alias (se envían al pasajero cuando tomás un viaje):
+                        </span>
                     </div>
-                    <span class="text-[10px] text-slate-400 sm:max-w-[190px] leading-tight">
-                        Se incluye automáticamente al confirmar cada viaje y en tu Tarjeta VIP.
-                    </span>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+                        <div>
+                            <label class="block text-[10px] text-slate-400 mb-0.5">Nombre del Chofer:</label>
+                            <input type="text" id="driver-name-input" value="Daniel Aleman" oninput="saveDriverProfile()" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-1.5 text-white font-bold">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] text-slate-400 mb-0.5">Auto y Patente:</label>
+                            <input type="text" id="driver-car-input" value="Fiat Cronos (2026) • AI081VJ" oninput="saveDriverProfile()" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-1.5 text-white font-bold">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] text-slate-400 mb-0.5">Tu Alias / CVU para cobro directo:</label>
+                            <input type="text" id="driver-alias-input" value="daniel.aleman.flotared" oninput="saveDriverProfile()" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-1.5 font-mono text-emerald-300 font-bold">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] text-slate-400 mb-0.5">Tu WhatsApp (para que te escriba el pasajero):</label>
+                            <input type="tel" id="driver-phone-input" value="1159555700" oninput="saveDriverProfile()" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-1.5 font-mono text-white font-bold">
+                        </div>
+                    </div>
                 </div>
 
                 <!-- Indicadores Rápidos -->
@@ -333,7 +348,7 @@
                     </div>
                 </div>
 
-                <!-- Acciones Rápidas (QR, WhatsApp VIP, Alerta GPS y Test Webhook) -->
+                <!-- Acciones Rápidas -->
                 <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
                     <button onclick="toggleDriverQrBox()" class="bg-[#0d1424] hover:bg-slate-800 border border-emerald-500/30 rounded-2xl p-2.5 flex items-center justify-center space-x-1.5 text-emerald-400 font-bold text-[11px] transition-all">
                         <i class="fa-solid fa-qrcode"></i>
@@ -360,28 +375,48 @@
                 </div>
             </div>
 
-            <!-- VIAJE ACTIVO REAL (SINCRONIZADO CON EL ÚLTIMO PEDIDO) -->
+            <!-- 1. BOLSA GLOBAL DE VIAJES DISPONIBLES (VISIBLE EN TODOS LOS AUTOS) -->
+            <div class="glass-panel rounded-3xl p-5 space-y-3.5 border-emerald-500/40">
+                <div class="flex items-center justify-between gap-2">
+                    <div>
+                        <h3 class="text-sm sm:text-base font-black text-white">
+                            <i class="fa-solid fa-tower-broadcast text-emerald-400 mr-1.5"></i>Bolsa Global de Pedidos (Todos los Autos)
+                        </h3>
+                        <p class="text-[11px] text-slate-400">El primer chofer que toca <strong>Tomar Viaje</strong> lo bloquea con su unidad y Alias.</p>
+                    </div>
+                    <button onclick="syncGlobalDispatch(true)" class="text-[11px] font-black bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 px-3 py-1.5 rounded-xl hover:bg-emerald-500/30 shrink-0">
+                        <i class="fa-solid fa-rotate mr-1"></i>Actualizar
+                    </button>
+                </div>
+
+                <div id="global-open-rides-list" class="space-y-2.5">
+                    <div class="bg-slate-950/80 border border-slate-800 rounded-2xl p-3.5 text-center text-xs text-slate-400">
+                        Sin pedidos pendientes en este momento. Cuando un pasajero pida un viaje aparecerá aquí en todos los autos.
+                    </div>
+                </div>
+            </div>
+
+            <!-- 2. MI VIAJE EN CURSO (EL QUE TOMÓ ESTE CHOFER) -->
             <div class="glass-panel rounded-3xl p-5 space-y-3.5">
                 <div class="flex items-center justify-between gap-2">
                     <h3 class="text-sm sm:text-base font-black text-white">
-                        <i class="fa-solid fa-car-on text-emerald-400 mr-1.5"></i>Viajes Activos y Alertas de Rescate
+                        <i class="fa-solid fa-car-on text-sky-400 mr-1.5"></i>Mi Viaje Asignado en Curso
                     </h3>
                     <div class="flex items-center gap-1.5">
                         <button onclick="resetDemoActiveRide()" class="text-[10px] font-bold bg-slate-800 text-slate-300 px-2 py-1 rounded-lg hover:bg-slate-700" title="Limpiar viaje de prueba">
                             Limpiar
                         </button>
                         <button onclick="simulateRescueT10()" class="text-[10px] font-black bg-rose-500/20 border border-rose-500/40 text-rose-300 px-2.5 py-1 rounded-lg hover:bg-rose-500/30">
-                            Simular Alerta T-10
+                            Alerta T-10
                         </button>
                     </div>
                 </div>
 
-                <!-- Tarjeta Dinámica del Viaje Asignado Actual -->
-                <div id="driver-active-ride-card" class="bg-slate-950 border border-emerald-500/40 rounded-2xl p-4 space-y-3">
+                <div id="driver-active-ride-card" class="bg-slate-950 border border-sky-500/40 rounded-2xl p-4 space-y-3">
                     <div class="flex items-start justify-between gap-2">
                         <div>
                             <span id="driver-active-badge" class="bg-sky-500/20 text-sky-300 text-[10px] font-black uppercase px-2 py-0.5 rounded">
-                                VIAJE ASIGNADO • PASAJERO VALIDADO
+                                VIAJE DE EJEMPLO • PASAJERO VALIDADO
                             </span>
                             <h4 id="driver-active-route" class="text-sm font-black text-white mt-1">Av. Santa Fe 3200 ➔ Aeroparque (AEP)</h4>
                             <p id="driver-active-details" class="text-xs text-slate-400">Pasajera: Laura Gómez • Neto Chofer (84%): <strong class="text-emerald-400">$11.970</strong></p>
@@ -502,9 +537,12 @@
     <script>
         const OFFICIAL_WHATSAPP = '5491159555700';
         const SITE_BASE_URL = 'https://flotared.com';
+        // Canal global compartido por TODOS los autos de la flota
+        const GLOBAL_FLEET_CHANNEL = 'flotared_ar_global_fleet_pool_v1';
         window.FLOTARED_API_WEBHOOK = 'https://hook.us2.make.com/zr922vxqk7ensg8a0fp2ebdtngusvmc1';
 
         const DEFAULT_DEMO_RIDE = {
+            id: 'demo',
             paxName: 'Laura Gómez',
             paxPhone: '5491155554444',
             origin: 'Av. Santa Fe 3200',
@@ -513,10 +551,37 @@
             fareFormatted: '$14.250',
             netDriverFormatted: '$11.970',
             datetime: 'Hoy • Programado',
-            isReal: false
+            isReal: false,
+            assignedDriver: null
         };
 
+        function loadDriverProfile() {
+            try {
+                const raw = localStorage.getItem('flotared_driver_profile');
+                if (raw) return JSON.parse(raw);
+            } catch (e) {}
+            return {
+                name: 'Daniel Aleman',
+                code: 'DANIEL-28',
+                carAndPlate: 'Fiat Cronos (2026) • AI081VJ',
+                alias: localStorage.getItem('flotared_driver_alias') || 'daniel.aleman.flotared',
+                phone: '5491159555700'
+            };
+        }
+
         function loadSavedActiveRide() {
+            try {
+                const params = new URLSearchParams(window.location.search);
+                const rideParam = params.get('ride');
+                if (rideParam) {
+                    const decoded = JSON.parse(decodeURIComponent(escape(atob(rideParam))));
+                    if (decoded && decoded.origin && decoded.dest) {
+                        localStorage.setItem('flotared_active_ride', JSON.stringify(decoded));
+                        return decoded;
+                    }
+                }
+            } catch (e) {}
+
             try {
                 const raw = localStorage.getItem('flotared_active_ride');
                 if (raw) return JSON.parse(raw);
@@ -527,15 +592,160 @@
         window.state = {
             refCode: new URLSearchParams(window.location.search).get('ref') || 'DANIEL-28',
             vipStamps: 2,
-            driver: {
-                name: 'Daniel Aleman',
-                code: 'DANIEL-28',
-                car: 'Fiat Cronos (2026)',
-                plate: 'AI081VJ',
-                alias: localStorage.getItem('flotared_driver_alias') || 'daniel.aleman.flotared'
-            },
-            activeRide: loadSavedActiveRide()
+            driver: loadDriverProfile(),
+            activeRide: loadSavedActiveRide(),
+            openFleetRides: [],
+            claimedRideIds: new Set()
         };
+
+        // Publica evento en el canal global de TODOS los autos (new_ride o ride_claimed)
+        function publishFleetEvent(eventObj) {
+            return fetch(`https://ntfy.sh/${GLOBAL_FLEET_CHANNEL}`, {
+                method: 'POST',
+                headers: { 'Title': 'FlotaRed Despacho Global' },
+                body: JSON.stringify(eventObj)
+            }).catch(() => false);
+        }
+
+        // Sincroniza la Bolsa Global de pedidos en todos los autos conectados
+        async function syncGlobalDispatch(manualFeedback = false) {
+            try {
+                const res = await fetch(`https://ntfy.sh/${GLOBAL_FLEET_CHANNEL}/json?poll=1&since=12h`);
+                if (!res.ok) return;
+                const text = await res.text();
+                const lines = text.trim().split('\n').filter(Boolean);
+
+                const ridesMap = new Map();
+                const claimedMap = new Map();
+
+                lines.forEach(line => {
+                    try {
+                        const evt = JSON.parse(line);
+                        if (!evt || !evt.message) return;
+                        const payload = JSON.parse(evt.message);
+                        if (payload.type === 'new_ride' && payload.ride && payload.ride.id) {
+                            ridesMap.set(payload.ride.id, payload.ride);
+                        } else if (payload.type === 'ride_claimed' && payload.rideId) {
+                            claimedMap.set(payload.rideId, payload.driver);
+                        }
+                    } catch (e) {}
+                });
+
+                const prevOpenCount = window.state.openFleetRides.length;
+                const openList = [];
+
+                ridesMap.forEach((ride, id) => {
+                    if (claimedMap.has(id)) {
+                        // Si este viaje es el que pidió el pasajero en este teléfono, actualizarle el chofer que lo tomó
+                        if (window.state.activeRide && window.state.activeRide.id === id && !window.state.activeRide.assignedDriver) {
+                            window.state.activeRide.assignedDriver = claimedMap.get(id);
+                            localStorage.setItem('flotared_active_ride', JSON.stringify(window.state.activeRide));
+                            renderActiveRideUI();
+                            window.showToast(`🚖 ¡${claimedMap.get(id).name} tomó tu viaje!`);
+                        }
+                    } else {
+                        openList.unshift(ride);
+                    }
+                });
+
+                window.state.openFleetRides = openList;
+                renderGlobalOpenRidesList();
+
+                if (openList.length > prevOpenCount && !manualFeedback) {
+                    window.showToast(`🚨 ¡Nuevo viaje disponible en la flota (${openList[0].origin} ➔ ${openList[0].dest})!`);
+                } else if (manualFeedback) {
+                    window.showToast(openList.length > 0
+                        ? `📡 ${openList.length} viaje(s) disponible(s) en la bolsa global.`
+                        : "📡 Bolsa al día: sin viajes pendientes sin asignar.");
+                }
+            } catch (e) {}
+        }
+
+        function renderGlobalOpenRidesList() {
+            const container = document.getElementById('global-open-rides-list');
+            const badge = document.getElementById('open-rides-badge');
+            const rides = window.state.openFleetRides || [];
+
+            if (badge) {
+                if (rides.length > 0) {
+                    badge.textContent = rides.length;
+                    badge.classList.remove('hidden');
+                } else {
+                    badge.classList.add('hidden');
+                }
+            }
+
+            if (!container) return;
+            if (rides.length === 0) {
+                container.innerHTML = `<div class="bg-slate-950/80 border border-slate-800 rounded-2xl p-3.5 text-center text-xs text-slate-400">
+                    Sin pedidos pendientes sin tomar. Apenas un pasajero confirme su traslado aparecerá acá en <strong>todos los autos</strong>.
+                </div>`;
+                return;
+            }
+
+            container.innerHTML = rides.map(r => `
+                <div class="bg-slate-950 border border-emerald-500/50 rounded-2xl p-3.5 space-y-2.5 shadow-lg">
+                    <div class="flex items-start justify-between gap-2">
+                        <div>
+                            <span class="bg-emerald-500/20 text-emerald-300 text-[10px] font-black uppercase px-2 py-0.5 rounded">
+                                DISPONIBLE PARA TODA LA FLOTA • ${r.datetime}
+                            </span>
+                            <h4 class="text-sm font-black text-white mt-1">${r.origin} ➔ ${r.dest}</h4>
+                            <p class="text-xs text-slate-300">Pasajero/a: <strong>${r.paxName}</strong> • Tarifa: ${r.fareFormatted} • Neto Chofer: <strong class="text-emerald-400">${r.netDriverFormatted}</strong></p>
+                        </div>
+                    </div>
+                    <button onclick="claimGlobalRide('${r.id}')" class="w-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black py-2.5 px-4 rounded-xl text-xs shadow transition flex items-center justify-center space-x-2">
+                        <i class="fa-solid fa-bolt"></i>
+                        <span>⚡ Tomar este Viaje Ahora (Bloquear con mi Auto y Alias)</span>
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        // Cuando un chofer toca "Tomar este Viaje", lo asigna a su auto y lo quita de los demás
+        async function claimGlobalRide(rideId) {
+            const ride = (window.state.openFleetRides || []).find(r => r.id === rideId);
+            if (!ride) return;
+
+            const driverSnapshot = {
+                name: window.state.driver.name,
+                carAndPlate: window.state.driver.carAndPlate,
+                alias: window.state.driver.alias,
+                phone: formatArgentinePhone(window.state.driver.phone)
+            };
+
+            ride.assignedDriver = driverSnapshot;
+            window.state.activeRide = ride;
+            window.state.openFleetRides = window.state.openFleetRides.filter(r => r.id !== rideId);
+
+            try {
+                localStorage.setItem('flotared_active_ride', JSON.stringify(ride));
+            } catch (e) {}
+
+            renderGlobalOpenRidesList();
+            renderActiveRideUI();
+
+            const portalLink = `${SITE_BASE_URL}/?ref=${encodeURIComponent(window.state.refCode)}`;
+            const confirmPaxMsg = `🚖 *¡Unidad Asignada en FlotaRed (-5% OFF)!*\nHola *${ride.paxName}*, tu traslado (*${ride.origin} ➔ ${ride.dest}*) ya fue tomado por:\n• Chofer: *${driverSnapshot.name}*\n• Vehículo: *${driverSnapshot.carAndPlate}*\n• Tarifa Final (-5%): *${ride.fareFormatted}*\n• Alias Transferencia Directa: *${driverSnapshot.alias}*\n\n🔗 *Seguí tu viaje en FlotaRed:*\n${portalLink}`;
+
+            await Promise.all([
+                publishFleetEvent({ type: 'ride_claimed', rideId, driver: driverSnapshot }),
+                window.triggerAutomationWebhook('ride_claimed_by_driver', {
+                    paxName: ride.paxName,
+                    paxPhone: formatArgentinePhone(ride.paxPhone),
+                    driverName: driverSnapshot.name,
+                    driverAlias: driverSnapshot.alias,
+                    origin: ride.origin,
+                    dest: ride.dest,
+                    fare: ride.fareFormatted,
+                    portalLink,
+                    message: confirmPaxMsg
+                })
+            ]);
+
+            window.showToast(`✅ ¡Viaje tomado! Se quitó de los demás autos y se notificó a ${ride.paxName}.`);
+            openWhatsAppDirect(formatArgentinePhone(ride.paxPhone), confirmPaxMsg);
+        }
 
         function formatArgentinePhone(raw) {
             let digits = (raw || '').replace(/[^0-9]/g, '');
@@ -563,12 +773,17 @@
         }
 
         window.addEventListener('DOMContentLoaded', () => {
+            const params = new URLSearchParams(window.location.search);
             document.getElementById('ref-badge-pax').textContent = `Socio: ${window.state.refCode}`;
-            syncDriverAliasUI();
+            syncDriverProfileUI();
             renderActiveRideUI();
-            if (new URLSearchParams(window.location.search).get('encuesta') === '1') {
+
+            if (params.get('panel') === 'driver') {
+                switchView('driver');
+            } else if (params.get('encuesta') === '1') {
                 openSurveyModal();
             }
+
             const qrTarget = document.getElementById('driver-qr-target');
             if (qrTarget && typeof QRCode !== 'undefined') {
                 new QRCode(qrTarget, {
@@ -577,6 +792,9 @@
                     height: 140
                 });
             }
+
+            syncGlobalDispatch(false);
+            setInterval(() => syncGlobalDispatch(false), 5000);
             setTimeout(initFastOcrWorker, 400);
         });
 
@@ -594,11 +812,15 @@
             }
         });
 
-        // Sincroniza el viaje activo tanto en el Panel del Chofer como en la Tarjeta VIP del Pasajero
         function renderActiveRideUI() {
             const ride = window.state.activeRide || DEFAULT_DEMO_RIDE;
+            const assigned = ride.assignedDriver || {
+                name: window.state.driver.name,
+                carAndPlate: window.state.driver.carAndPlate,
+                alias: window.state.driver.alias,
+                phone: window.state.driver.phone
+            };
 
-            // 1. Panel del Chofer
             const routeEl = document.getElementById('driver-active-route');
             const detailsEl = document.getElementById('driver-active-details');
             const badgeEl = document.getElementById('driver-active-badge');
@@ -608,49 +830,65 @@
             }
             if (badgeEl) {
                 badgeEl.textContent = ride.isReal
-                    ? `VIAJE REAL CONFIRMADO • ${ride.datetime}`
+                    ? `TOMADO POR ${assigned.name.toUpperCase()} • ${ride.datetime}`
                     : 'VIAJE DE EJEMPLO • PASAJERO VALIDADO';
             }
 
-            // 2. Vista Pasajero (Tarjeta VIP)
             const paxBox = document.getElementById('pax-active-ride-summary');
+            const paxAssignBadge = document.getElementById('pax-assignment-badge');
             if (paxBox) {
                 if (ride.isReal) {
                     paxBox.classList.remove('hidden');
                     document.getElementById('pax-summary-fare').textContent = ride.fareFormatted;
                     document.getElementById('pax-summary-route').textContent = `${ride.origin} ➔ ${ride.dest}`;
                     document.getElementById('pax-summary-meta').textContent = `Pasajero/a: ${ride.paxName} • ${ride.datetime}`;
+                    if (paxAssignBadge) {
+                        paxAssignBadge.innerHTML = ride.assignedDriver
+                            ? `<i class="fa-solid fa-shield-check mr-1"></i>Unidad Asignada: ${assigned.name}`
+                            : `<i class="fa-solid fa-satellite-dish mr-1"></i>Publicado en toda la flota (esperando móvil)`;
+                    }
                 } else {
                     paxBox.classList.add('hidden');
                 }
             }
+
+            document.getElementById('pax-assigned-driver-name').innerHTML = `${assigned.name} <span class="text-amber-400 text-xs">★ 4.96</span>`;
+            document.getElementById('pax-assigned-driver-car').textContent = `${assigned.carAndPlate} • Antecedentes OK`;
+            document.getElementById('pax-assigned-driver-plate').textContent = assigned.carAndPlate;
+            document.getElementById('pax-alias-holder-label').textContent = `Alias Transferencia Directa (Titular: ${assigned.name}):`;
+            document.getElementById('pax-view-driver-alias').textContent = assigned.alias;
         }
 
         function resetDemoActiveRide() {
             localStorage.removeItem('flotared_active_ride');
             window.state.activeRide = { ...DEFAULT_DEMO_RIDE };
             renderActiveRideUI();
-            window.showToast("🧹 Vista de viaje activo restablecida.");
+            window.showToast("🧹 Vista de viaje en curso restablecida.");
         }
 
-        function syncDriverAliasUI() {
-            const aliasVal = window.state.driver.alias || 'daniel.aleman.flotared';
-            const inputEl = document.getElementById('driver-alias-input');
-            const paxEl = document.getElementById('pax-view-driver-alias');
-            if (inputEl) inputEl.value = aliasVal;
-            if (paxEl) paxEl.textContent = aliasVal;
+        function syncDriverProfileUI() {
+            const d = window.state.driver;
+            document.getElementById('driver-name-input').value = d.name;
+            document.getElementById('driver-car-input').value = d.carAndPlate;
+            document.getElementById('driver-alias-input').value = d.alias;
+            document.getElementById('driver-phone-input').value = d.phone;
+            document.getElementById('driver-header-title').innerHTML = `${d.name} • <span class="font-mono text-amber-300">${d.code}</span>`;
         }
 
-        function updateDriverAlias(newVal) {
-            const cleaned = newVal.trim() || 'daniel.aleman.flotared';
-            window.state.driver.alias = cleaned;
-            localStorage.setItem('flotared_driver_alias', cleaned);
-            const paxEl = document.getElementById('pax-view-driver-alias');
-            if (paxEl) paxEl.textContent = cleaned;
+        function saveDriverProfile() {
+            window.state.driver.name = document.getElementById('driver-name-input').value.trim() || 'Daniel Aleman';
+            window.state.driver.carAndPlate = document.getElementById('driver-car-input').value.trim() || 'Fiat Cronos (2026) • AI081VJ';
+            window.state.driver.alias = document.getElementById('driver-alias-input').value.trim() || 'daniel.aleman.flotared';
+            window.state.driver.phone = document.getElementById('driver-phone-input').value.trim() || '5491159555700';
+            localStorage.setItem('flotared_driver_profile', JSON.stringify(window.state.driver));
+            localStorage.setItem('flotared_driver_alias', window.state.driver.alias);
+            document.getElementById('driver-header-title').innerHTML = `${window.state.driver.name} • <span class="font-mono text-amber-300">${window.state.driver.code}</span>`;
+            renderActiveRideUI();
         }
 
         function copyDriverAlias() {
-            const alias = window.state.driver.alias || 'daniel.aleman.flotared';
+            const ride = window.state.activeRide || DEFAULT_DEMO_RIDE;
+            const alias = (ride.assignedDriver && ride.assignedDriver.alias) || window.state.driver.alias || 'daniel.aleman.flotared';
             if (navigator.clipboard && navigator.clipboard.writeText) {
                 navigator.clipboard.writeText(alias).catch(() => {});
             } else {
@@ -676,6 +914,7 @@
                 document.getElementById(`view-${v}`).classList.toggle('hidden', v !== viewName);
             });
             renderActiveRideUI();
+            if (viewName === 'driver') syncGlobalDispatch(false);
             if (viewName === 'passenger') initFastOcrWorker();
         }
 
@@ -837,7 +1076,7 @@
         }
 
         // =========================================================
-        // SOLICITUD DE VIAJE REAL (GUARDA Y SINCRONIZA AMBOS PANELES)
+        // SOLICITUD DE VIAJE -> PUBLICA EN TODOS LOS AUTOS DE LA FLOTA
         // =========================================================
         async function submitPassengerRide() {
             const name = document.getElementById('pax-name').value.trim() || 'Pasajero FlotaRed';
@@ -853,11 +1092,8 @@
             const netDriverNum = Math.round(finalNum * 0.84);
             const netDriverFormatted = '$' + netDriverNum.toLocaleString('es-AR');
 
-            const driverAlias = window.state.driver.alias || 'daniel.aleman.flotared';
-            const portalLink = `${SITE_BASE_URL}/?ref=${encodeURIComponent(window.state.refCode)}`;
-
-            // Guardar viaje real en estado y localStorage para actualizar Mi Panel y Tarjeta VIP
             const newRide = {
+                id: 'ride_' + Date.now(),
                 paxName: name,
                 paxPhone: fullPhone,
                 origin,
@@ -866,7 +1102,8 @@
                 fareFormatted: finalFare,
                 netDriverFormatted,
                 datetime: dtLabel,
-                isReal: true
+                isReal: true,
+                assignedDriver: null
             };
             window.state.activeRide = newRide;
             try {
@@ -874,37 +1111,41 @@
             } catch (e) {}
             renderActiveRideUI();
 
-            const msg = `🚖 *Viaje Confirmado FlotaRed (-5% OFF)*\n• Pasajero: ${name}\n• Origen: ${origin}\n• Destino: ${dest}\n• Horario: ${dtLabel}\n• Tarifa Final (-5%): ${finalFare}\n• Chofer Asignado: ${window.state.driver.name} (${window.state.driver.car} • ${window.state.driver.plate})\n• Alias Transferencia Chofer: *${driverAlias}*\n• Referido por: ${window.state.refCode}\n\n🔗 *Seguí o pedí tu próximo viaje en FlotaRed:*\n${portalLink}`;
+            const driverPanelLink = `${SITE_BASE_URL}/?panel=driver`;
+            const msg = `🚖 *Nuevo Pedido en Bolsa Global FlotaRed (-5% OFF)*\n• Pasajero: ${name}\n• Origen: ${origin}\n• Destino: ${dest}\n• Horario: ${dtLabel}\n• Tarifa Final (-5%): ${finalFare} (Neto Chofer: ${netDriverFormatted})\n• Referido por: ${window.state.refCode}\n\n🛡️ *Entrá a Mi Panel para tomarlo primero:*\n${driverPanelLink}`;
 
-            await window.triggerAutomationWebhook('new_ride_request', {
-                paxName: name,
-                paxPhone: fullPhone,
-                driverName: window.state.driver.name,
-                driverAlias,
-                origin,
-                dest,
-                datetime: dtLabel,
-                fare: finalFare,
-                portalLink,
-                message: msg
-            });
+            await Promise.all([
+                publishFleetEvent({ type: 'new_ride', ride: newRide }),
+                window.triggerAutomationWebhook('new_ride_request', {
+                    paxName: name,
+                    paxPhone: fullPhone,
+                    driverName: 'Flota Global',
+                    origin,
+                    dest,
+                    datetime: dtLabel,
+                    fare: finalFare,
+                    portalLink: driverPanelLink,
+                    message: msg
+                })
+            ]);
 
-            window.showToast(`✅ Viaje de ${name} (${origin} ➔ ${dest}) guardado y enviado.`);
+            window.showToast(`📡 Pedido publicado en el panel de TODOS los autos de la flota.`);
             openWhatsAppDirect(OFFICIAL_WHATSAPP, msg);
         }
 
         function sendMessageToAssignedDriver() {
             const ride = window.state.activeRide || DEFAULT_DEMO_RIDE;
-            const msg = `Hola Daniel (FlotaRed - Fiat Cronos AI081VJ), soy ${ride.paxName}. Te escribo por mi traslado (${ride.origin} ➔ ${ride.dest}) para coordinar la salida.`;
-            openWhatsAppDirect(OFFICIAL_WHATSAPP, msg);
+            const assigned = ride.assignedDriver || window.state.driver;
+            const targetPhone = formatArgentinePhone(assigned.phone || OFFICIAL_WHATSAPP);
+            const msg = `Hola ${assigned.name} (FlotaRed - ${assigned.carAndPlate || assigned.car}), soy ${ride.paxName}. Te escribo por mi traslado (${ride.origin} ➔ ${ride.dest}) para coordinar la salida.`;
+            openWhatsAppDirect(targetPhone, msg);
         }
 
-        // Botones del Panel del Chofer conectados al viaje real activo
         async function notifyCurrentRideArrived() {
             const ride = window.state.activeRide || DEFAULT_DEMO_RIDE;
             const driverAlias = window.state.driver.alias || 'daniel.aleman.flotared';
             const portalLink = `${SITE_BASE_URL}/?ref=${encodeURIComponent(window.state.driver.code)}`;
-            const msg = `📍 *FlotaRed 🇦🇷 — Tu chofer ya llegó al domicilio*\nHola ${ride.paxName}, soy *${window.state.driver.name}* (${window.state.driver.car} • Patente *${window.state.driver.plate}*). Ya estoy aguardando en *${ride.origin}* para tu viaje hacia *${ride.dest}*.\n💳 Alias pago directo: *${driverAlias}*\n\n🔗 *Tu panel FlotaRed (-5% OFF):*\n${portalLink}`;
+            const msg = `📍 *FlotaRed 🇦🇷 — Tu chofer ya llegó al domicilio*\nHola ${ride.paxName}, soy *${window.state.driver.name}* (${window.state.driver.carAndPlate}). Ya estoy aguardando en *${ride.origin}* para tu viaje hacia *${ride.dest}*.\n💳 Alias pago directo: *${driverAlias}*\n\n🔗 *Tu panel FlotaRed (-5% OFF):*\n${portalLink}`;
 
             document.getElementById('driver-active-badge').textContent = 'EN PUERTA / DOMICILIO ✓';
             document.getElementById('trip-door-status').textContent = '📍 Chofer en puerta';
@@ -927,7 +1168,7 @@
         function messageCurrentRidePassenger() {
             const ride = window.state.activeRide || DEFAULT_DEMO_RIDE;
             const driverAlias = window.state.driver.alias || 'daniel.aleman.flotared';
-            const msg = `Hola ${ride.paxName}, soy Daniel Aleman de FlotaRed (Fiat Cronos AI081VJ). Ya estoy en camino para tu traslado (${ride.origin} ➔ ${ride.dest}). Alias pago directo: ${driverAlias}`;
+            const msg = `Hola ${ride.paxName}, soy ${window.state.driver.name} de FlotaRed (${window.state.driver.carAndPlate}). Ya estoy en camino para tu traslado (${ride.origin} ➔ ${ride.dest}). Alias pago directo: ${driverAlias}`;
             openWhatsAppDirect(formatArgentinePhone(ride.paxPhone), msg);
         }
 
@@ -942,7 +1183,7 @@
         }
 
         async function simulateRescueT10() {
-            const portalLink = `${SITE_BASE_URL}/?ref=${encodeURIComponent(window.state.driver.code)}`;
+            const portalLink = `${SITE_BASE_URL}/?panel=driver`;
             const msg = `🚨 *ALERTA RESCATE T-10 MIN — FlotaRed*\nTraslado Caballito ➔ Ezeiza ($26.600). Retención fija 6% + *1 Sello VIP Prioridad Ezeiza/Aeroparque*.\n\n🔗 *Tomar viaje en el panel:*\n${portalLink}`;
             await window.triggerAutomationWebhook('driver_10min_rescue', {
                 paxName: 'Guardia VIP Choferes',
@@ -964,7 +1205,7 @@
         }
 
         function triggerDriverSafetyAlert() {
-            const msg = `🆘 *ALERTA GPS ESCUDO FLOTARED*\nSocio: ${window.state.driver.name} (${window.state.driver.plate}) solicita seguimiento preventivo en ruta.`;
+            const msg = `🆘 *ALERTA GPS ESCUDO FLOTARED*\nSocio: ${window.state.driver.name} (${window.state.driver.carAndPlate}) solicita seguimiento preventivo en ruta.`;
             openWhatsAppDirect(OFFICIAL_WHATSAPP, msg);
         }
 
