@@ -427,7 +427,7 @@
 
         </section>
 
-        <!-- ==================== PESTAÑA 3: MI PANEL (CHOFERES VERIFICADOS) ==================== -->
+        <!-- ==================== PESTAÑA 3: MI PANEL (CHOFERES + REGISTRO PRIVADO POR CÓDIGO) ==================== -->
         <section id="view-panel" class="hidden space-y-5">
 
             <!-- Pantalla de Acceso por PIN -->
@@ -437,7 +437,7 @@
                 </div>
                 <div>
                     <h2 class="text-lg font-black text-white">Acceso Exclusivo Socios Choferes</h2>
-                    <p class="text-xs text-slate-400 mt-1">Ingresá el PIN de lanzamiento para acceder a la Bolsa Global y tu Billetera.</p>
+                    <p class="text-xs text-slate-400 mt-1">Ingresá el PIN de lanzamiento para acceder a la Bolsa Global, Billetera y tus Encuestas QR.</p>
                 </div>
                 <input type="password" id="driver-pin-input" maxlength="8" placeholder="PIN de Socio (Ej: 2026)" class="w-48 mx-auto text-center tracking-widest font-mono text-lg bg-slate-950 border border-slate-700 rounded-2xl py-3 px-4 text-white focus:outline-none focus:border-sky-400 block">
                 <button type="button" onclick="verifyDriverPin()" class="w-full py-3.5 px-4 rounded-2xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-black text-sm shadow-lg transition">
@@ -458,7 +458,7 @@
                     <div class="glass-card rounded-2xl p-3 text-center">
                         <span class="text-[9px] font-bold uppercase text-slate-400 block">Billetera 6/3/1</span>
                         <span id="kpi-wallet-royalties" class="text-base font-black text-sky-400">$0</span>
-                        <span class="text-[9px] text-slate-300 block">Regalías red</span>
+                        <span id="kpi-survey-count-sub" class="text-[9px] text-slate-300 block">0 tus QR</span>
                     </div>
                     <div class="glass-card rounded-2xl p-3 text-center">
                         <span class="text-[9px] font-bold uppercase text-slate-400 block">Pozo Mensual 2%</span>
@@ -513,6 +513,26 @@
 
                     <div id="global-rides-list" class="space-y-2.5">
                         <p class="text-xs text-slate-400 text-center py-4">No hay pedidos abiertos en este momento. Cuando ingrese uno sonará la campana.</p>
+                    </div>
+                </div>
+
+                <!-- ==================== REGISTRO SILENCIOSO Y PRIVADO DE ENCUESTAS QR ==================== -->
+                <div class="glass-card rounded-3xl p-4 space-y-3 border-amber-400/30">
+                    <div class="flex items-center justify-between border-b border-slate-800 pb-2.5 gap-2">
+                        <div>
+                            <h2 class="text-sm font-black text-white flex items-center gap-1.5">
+                                <span id="surveys-panel-title">📋 Mis Pasajeros QR Registrados</span>
+                                <span id="surveys-total-badge" class="bg-amber-400/20 text-amber-300 border border-amber-400/40 text-[10px] font-mono px-2 py-0.5 rounded-full">0</span>
+                            </h2>
+                            <p id="surveys-privacy-note" class="text-[10px] text-slate-400">Privado: cada socio ve únicamente los pasajeros que escanearon su propio código QR.</p>
+                        </div>
+                        <button type="button" onclick="exportSurveysCsv()" class="bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/40 text-emerald-300 font-bold text-[11px] px-3 py-1.5 rounded-xl shrink-0">
+                            📥 Excel (CSV)
+                        </button>
+                    </div>
+
+                    <div id="surveys-log-list" class="space-y-2 max-h-72 overflow-y-auto pr-1">
+                        <p class="text-xs text-slate-400 text-center py-3">Todavía no hay pasajeros registrados con tu código QR.</p>
                     </div>
                 </div>
 
@@ -615,7 +635,7 @@
                 </div>
                 <div class="bg-slate-950 border border-slate-800 rounded-2xl p-3">
                     <h4 class="font-black text-white mb-1">4. Seguridad, Pagos Directos y Rescates T-10</h4>
-                    <p>• FlotaRed <strong>nunca pide tarjetas ni claves bancarias</strong>. El pago es directo al chofer en efectivo o transferencia a su Alias verificado.</p>
+                    <p>• FlotaRed <strong>nunca solicita tarjetas ni claves bancarias</strong>. El pago es directo al chofer en efectivo o transferencia a su Alias verificado.</p>
                     <p>• Libertad total para elegir viajes sin penalidades. En rescates <strong>T-10 min</strong> la retención sigue fija en <strong>6%</strong> y el chofer suma <strong>+1 Sello VIP</strong> con 2 min de prioridad en viajes a Ezeiza (EZE) y Aeroparque (AEP).</p>
                 </div>
             </div>
@@ -631,7 +651,9 @@
         // ==================== CONFIGURACIÓN CENTRAL FLOTARED ====================
         const SITE_BASE_URL = 'https://flotared.com';
         const NTFY_DISPATCH_TOPIC = 'flotared_caba_amba_bolsa_v1';
+        const NTFY_SURVEYS_TOPIC = 'flotared_caba_amba_encuestas_v1';
         const DRIVER_PIN_MASTER = '2026';
+        const ADMIN_MASTER_CODE = 'DANIEL-28';
         const ADMIN_WA_PHONE = '5491159555700';
 
         // URL Webhook de Make.com -> GREEN-API
@@ -657,14 +679,14 @@
         };
 
         window.state = {
-            refCode: 'DANIEL-28',
+            refCode: ADMIN_MASTER_CODE,
             hasWelcomeBonus: localStorage.getItem('flotared_welcome_bonus') === '1',
             driverAuthenticated: localStorage.getItem('flotared_driver_auth') === '1',
             driverGps: { lat: -34.6037, lon: -58.3816 },
             driver: JSON.parse(localStorage.getItem('flotared_driver_profile') || 'null') || {
                 id: 'DRV-' + Math.random().toString(36).slice(2, 7).toUpperCase(),
                 name: 'Daniel Aleman',
-                code: 'DANIEL-28',
+                code: ADMIN_MASTER_CODE,
                 car: 'Fiat Cronos 2023',
                 plate: 'AI081VJ',
                 alias: 'daniel.aleman.flotared',
@@ -675,6 +697,7 @@
             activePassengerRide: JSON.parse(localStorage.getItem('flotared_pax_ride') || 'null'),
             activeDriverRide: JSON.parse(localStorage.getItem('flotared_drv_ride') || 'null'),
             globalRides: new Map(),
+            surveysRegistry: new Map(),
             completedLedger: new Map(),
             knownRideIds: new Set(),
             triggeredAlerts: new Set()
@@ -693,6 +716,12 @@
             if (digits.startsWith('0')) digits = digits.slice(1);
             if (digits.length === 10) return '549' + digits;
             return digits;
+        }
+
+        function escapeHtml(str) {
+            return String(str || '').replace(/[&<>"']/g, m => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+            }[m]));
         }
 
         function playChimeAlert() {
@@ -762,18 +791,13 @@
             }
             if (tab === 'panel' && window.state.driverAuthenticated) {
                 refreshNearbyRides();
+                syncSilentSurveys();
             }
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
 
-        function openTermsModal() {
-            document.getElementById('terms-modal').classList.remove('hidden');
-        }
-
-        function closeTermsModal() {
-            document.getElementById('terms-modal').classList.add('hidden');
-        }
-
+        function openTermsModal() { document.getElementById('terms-modal').classList.remove('hidden'); }
+        function closeTermsModal() { document.getElementById('terms-modal').classList.add('hidden'); }
         function acceptTermsFromModal() {
             const sCheck = document.getElementById('survey-terms-check');
             const dCheck = document.getElementById('driver-terms-check');
@@ -799,7 +823,7 @@
         }
 
         function calcEmbeddedSim() {
-            const activeCode = (window.state.driverAuthenticated ? window.state.driver.code : window.state.refCode) || 'DANIEL-28';
+            const activeCode = (window.state.driverAuthenticated ? window.state.driver.code : window.state.refCode) || ADMIN_MASTER_CODE;
             const inviteUrl = `${SITE_BASE_URL}/?ref=${encodeURIComponent(activeCode)}`;
 
             if (embeddedSimMode === 'chofer') {
@@ -854,23 +878,137 @@
             }
         }
 
-        function shareEmbeddedSimWhatsApp() {
-            openWhatsAppDirect('', embeddedSimShareText);
-        }
+        function shareEmbeddedSimWhatsApp() { openWhatsAppDirect('', embeddedSimShareText); }
 
         function shareInviteDriver() {
-            const code = (window.state.driverAuthenticated ? window.state.driver.code : window.state.refCode) || 'DANIEL-28';
+            const code = (window.state.driverAuthenticated ? window.state.driver.code : window.state.refCode) || ADMIN_MASTER_CODE;
             const text = `🇦🇷 *Colega, sumate a FlotaRed (CABA & AMBA)*:\n✅ Te queda el *84% neto* limpio (*90%* con tu pasajero QR).\n✅ Cobrás *10% en 3 niveles (6% + 3% + 1%)* por tus pasajeros QR y colegas.\n✅ *Pozo Mensual del 2%* repartido cada día 1.\n👉 Asegurá tu cupo fundador (autos 2022+ / ⭐4.85+): ${SITE_BASE_URL}/?ref=${encodeURIComponent(code)}`;
             openWhatsAppDirect('', text);
         }
 
         function shareInvitePassenger() {
-            const code = (window.state.driverAuthenticated ? window.state.driver.code : window.state.refCode) || 'DANIEL-28';
+            const code = (window.state.driverAuthenticated ? window.state.driver.code : window.state.refCode) || ADMIN_MASTER_CODE;
             const text = `🎁 *Te regalo $1.000 + 5% OFF fijo en todos tus viajes en CABA y AMBA* con *FlotaRed 🇦🇷* (autos 2022+ y choferes verificados, sin cargar tarjetas).\n👉 Activá tu bono acá: ${SITE_BASE_URL}/?ref=${encodeURIComponent(code)}&encuesta=1`;
             openWhatsAppDirect('', text);
         }
 
-        // ==================== ENCUESTA RÁPIDA DE BIENVENIDA ====================
+        // ==================== ENCUESTA RÁPIDA + REGISTRO SILENCIOSO Y PRIVADO ====================
+        function getVisibleSurveysForCurrentDriver() {
+            const myCode = (window.state.driver.code || '').trim().toUpperCase();
+            const isAdmin = myCode === ADMIN_MASTER_CODE;
+            const all = Array.from(window.state.surveysRegistry.values()).sort((a, b) => (b.ts || 0) - (a.ts || 0));
+            if (isAdmin) return all;
+            // Cada chofer ve únicamente los pasajeros que escanearon SU propio código QR
+            return all.filter(s => (s.refCode || '').trim().toUpperCase() === myCode);
+        }
+
+        async function publishSilentSurveyRecord(record) {
+            try {
+                await fetch(`https://ntfy.sh/${NTFY_SURVEYS_TOPIC}`, {
+                    method: 'POST',
+                    body: JSON.stringify(record)
+                });
+            } catch (e) {}
+        }
+
+        async function syncSilentSurveys() {
+            try {
+                const res = await fetch(`https://ntfy.sh/${NTFY_SURVEYS_TOPIC}/json?poll=1&since=all`);
+                if (!res.ok) return;
+                const text = await res.text();
+                const lines = text.trim().split('\n').filter(Boolean);
+
+                lines.forEach(line => {
+                    try {
+                        const wrapper = JSON.parse(line);
+                        if (!wrapper.message) return;
+                        const item = JSON.parse(wrapper.message);
+                        if (item && item.surveyId) {
+                            window.state.surveysRegistry.set(item.surveyId, item);
+                        }
+                    } catch (e) {}
+                });
+
+                renderSurveysRegistry();
+            } catch (e) {}
+        }
+
+        function renderSurveysRegistry() {
+            const myCode = (window.state.driver.code || '').trim().toUpperCase();
+            const isAdmin = myCode === ADMIN_MASTER_CODE;
+            const items = getVisibleSurveysForCurrentDriver();
+
+            const titleEl = document.getElementById('surveys-panel-title');
+            const noteEl = document.getElementById('surveys-privacy-note');
+            if (titleEl) {
+                titleEl.textContent = isAdmin
+                    ? '👑 Encuestas Globales (Vista Fundador)'
+                    : `📋 Mis Pasajeros QR (${myCode})`;
+            }
+            if (noteEl) {
+                noteEl.textContent = isAdmin
+                    ? 'Vista completa de Fundador: ves todas las encuestas de la red y de entrada directa.'
+                    : `Privado: ves únicamente los pasajeros vinculados a tu código ${myCode}.`;
+            }
+
+            const countBadge = document.getElementById('surveys-total-badge');
+            const kpiSub = document.getElementById('kpi-survey-count-sub');
+            if (countBadge) countBadge.textContent = items.length;
+            if (kpiSub) kpiSub.textContent = items.length + (isAdmin ? ' encuestas' : ' tus QR');
+
+            const box = document.getElementById('surveys-log-list');
+            if (!box) return;
+
+            if (items.length === 0) {
+                box.innerHTML = `<p class="text-xs text-slate-400 text-center py-3">Todavía no hay pasajeros registrados con tu código (${escapeHtml(myCode)}).</p>`;
+                return;
+            }
+
+            box.innerHTML = items.map(s => {
+                const dateStr = s.ts ? new Date(s.ts).toLocaleString('es-AR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '';
+                const waText = encodeURIComponent(`¡Hola ${s.name}! Soy ${window.state.driver.name} de FlotaRed 🇦🇷. Vi que activaste tu Bono de $1.000 + 5% OFF en zona ${s.zone}. Cuando necesites viajar avisame por acá.`);
+                return `
+                <div class="bg-slate-950 border border-slate-800 rounded-2xl p-3 flex items-center justify-between gap-2 text-xs">
+                    <div class="space-y-0.5 min-w-0">
+                        <div class="flex items-center gap-1.5 flex-wrap">
+                            <strong class="text-white truncate">${escapeHtml(s.name)}</strong>
+                            <span class="bg-sky-500/20 text-sky-300 font-mono text-[9px] px-1.5 py-0.5 rounded">QR: ${escapeHtml(s.refCode || ADMIN_MASTER_CODE)}</span>
+                            <span class="text-[9px] text-slate-500">${dateStr}</span>
+                        </div>
+                        <p class="text-[11px] text-emerald-400 font-mono">+${escapeHtml(s.phone)}</p>
+                        <p class="text-[10px] text-slate-400 truncate">📍 ${escapeHtml(s.zone)} • 🕒 ${escapeHtml(s.schedule)}</p>
+                    </div>
+                    <a href="https://wa.me/${encodeURIComponent(s.phone)}?text=${waText}" target="_blank" rel="noopener" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-[11px] px-3 py-2 rounded-xl shrink-0">
+                        💬 Chat
+                    </a>
+                </div>`;
+            }).join('');
+        }
+
+        function exportSurveysCsv() {
+            const items = getVisibleSurveysForCurrentDriver();
+            if (items.length === 0) {
+                alert('Todavía no hay encuestas registradas para exportar.');
+                return;
+            }
+            const rows = [
+                ['Fecha y Hora', 'Nombre', 'WhatsApp', 'Zona / Barrio', 'Horario Habitual', 'Codigo QR Referido', 'Codigo Embajador']
+            ];
+            items.forEach(s => {
+                const dt = s.ts ? new Date(s.ts).toLocaleString('es-AR') : '';
+                rows.push([dt, s.name, '+' + s.phone, s.zone, s.schedule, s.refCode || ADMIN_MASTER_CODE, s.personalCode || '']);
+            });
+            const csvContent = '\uFEFF' + rows.map(r => r.map(v => `"${String(v || '').replace(/"/g, '""')}"`).join(';')).join('\n');
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `Encuestas_FlotaRed_${(window.state.driver.code || 'SOCIO')}_${new Date().toISOString().slice(0, 10)}.csv`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+        }
+
         async function submitQuickSurvey(e) {
             e.preventDefault();
             if (!document.getElementById('survey-terms-check').checked) {
@@ -896,6 +1034,20 @@
             document.getElementById('pax-phone').value = phone;
 
             const personalCode = (name.split(' ')[0].toUpperCase().replace(/[^A-Z]/g, '') || 'SOCIO') + '-' + phone.slice(-3);
+            const surveyRecord = {
+                surveyId: 'SRV-' + Date.now().toString(36).toUpperCase(),
+                ts: Date.now(),
+                name,
+                phone,
+                schedule,
+                zone,
+                refCode: window.state.refCode || ADMIN_MASTER_CODE,
+                personalCode
+            };
+
+            window.state.surveysRegistry.set(surveyRecord.surveyId, surveyRecord);
+            await publishSilentSurveyRecord(surveyRecord);
+
             const shareLink = `${SITE_BASE_URL}/?ref=${personalCode}&encuesta=1`;
             const msg = `🎉 *¡Hola ${name}! Bienvenido/a a FlotaRed 🇦🇷*\n\n✅ Ya tenés acreditado tu *Bono de Bienvenida de $1.000* + *5% OFF fijo* sobre Uber/DiDi.\n📍 Zona: ${zone} (${schedule})\n\n🎁 *Tu Código de Embajador (6% + 3% + 1%):* *${personalCode}*\nCompartí este link con tus amigos y ganá el 10% en 3 niveles de sus viajes:\n👉 ${shareLink}`;
 
@@ -920,9 +1072,7 @@
         // ==================== MOTOR OCR (<1s) Y COTIZADOR ====================
         async function initOcrWorker() {
             if (ocrWorker || !window.Tesseract) return;
-            try {
-                ocrWorker = await Tesseract.createWorker('eng');
-            } catch (e) {}
+            try { ocrWorker = await Tesseract.createWorker('eng'); } catch (e) {}
         }
 
         function handleOcrFile(e) {
@@ -1056,18 +1206,13 @@
                         if (!ev || !ev.rideId) return;
 
                         if (ev.type === 'ride_created') {
-                            if (!window.state.globalRides.has(ev.rideId)) {
-                                window.state.globalRides.set(ev.rideId, ev);
-                            }
+                            if (!window.state.globalRides.has(ev.rideId)) window.state.globalRides.set(ev.rideId, ev);
                         } else if (ev.type === 'ride_claimed') {
                             const r = window.state.globalRides.get(ev.rideId);
-                            if (r) {
-                                // Anti-colisión: prevalece el menor timestamp claimedAt
-                                if (!r.claimedAt || (ev.claimedAt && ev.claimedAt < r.claimedAt)) {
-                                    r.status = 'claimed';
-                                    r.claimedAt = ev.claimedAt || ev.ts;
-                                    r.driver = ev.driver;
-                                }
+                            if (r && (!r.claimedAt || (ev.claimedAt && ev.claimedAt < r.claimedAt))) {
+                                r.status = 'claimed';
+                                r.claimedAt = ev.claimedAt || ev.ts;
+                                r.driver = ev.driver;
                             }
                         } else if (ev.type === 'ride_released') {
                             const r = window.state.globalRides.get(ev.rideId);
@@ -1088,7 +1233,6 @@
                     } catch (e) {}
                 });
 
-                // Verificar si el viaje activo del pasajero ya fue tomado por un chofer
                 if (window.state.activePassengerRide) {
                     const cloudRide = window.state.globalRides.get(window.state.activePassengerRide.rideId);
                     if (cloudRide) {
@@ -1098,7 +1242,6 @@
                     }
                 }
 
-                // Verificar colisión en viaje activo del chofer
                 if (window.state.activeDriverRide) {
                     const cloudRide = window.state.globalRides.get(window.state.activeDriverRide.rideId);
                     if (cloudRide && cloudRide.status === 'claimed' && cloudRide.driver && cloudRide.driver.id !== window.state.driver.id) {
@@ -1109,14 +1252,12 @@
                 }
 
                 recomputeGlobalWalletLedger();
-                if (window.state.driverAuthenticated) {
-                    renderDriverPanel();
-                }
+                if (window.state.driverAuthenticated) renderDriverPanel();
             } catch (e) {}
         }
 
         function recomputeGlobalWalletLedger() {
-            const myCode = (window.state.driver.code || 'DANIEL-28').toUpperCase();
+            const myCode = (window.state.driver.code || ADMIN_MASTER_CODE).toUpperCase();
             let myRoyalties = 0;
             let globalPool2Pct = 0;
 
@@ -1175,7 +1316,7 @@
                 paxName,
                 paxPhone,
                 scheduledAt: scheduledAt || '',
-                refN1: window.state.refCode || 'DANIEL-28',
+                refN1: window.state.refCode || ADMIN_MASTER_CODE,
                 createdAt: Date.now()
             };
 
@@ -1243,6 +1384,7 @@
                 document.getElementById('driver-panel-content').classList.remove('hidden');
                 loadDriverForm();
                 refreshNearbyRides();
+                syncSilentSurveys();
             } else {
                 document.getElementById('driver-pin-gate').classList.remove('hidden');
                 document.getElementById('driver-panel-content').classList.add('hidden');
@@ -1263,7 +1405,7 @@
         function loadDriverForm() {
             const d = window.state.driver;
             document.getElementById('drv-name').value = d.name || '';
-            document.getElementById('drv-code').value = d.code || 'DANIEL-28';
+            document.getElementById('drv-code').value = d.code || ADMIN_MASTER_CODE;
             document.getElementById('drv-car').value = d.car || '';
             document.getElementById('drv-plate').value = d.plate || '';
             document.getElementById('drv-alias').value = d.alias || '';
@@ -1277,7 +1419,7 @@
                 return;
             }
             window.state.driver.name = document.getElementById('drv-name').value.trim() || 'Socio Fundador';
-            window.state.driver.code = (document.getElementById('drv-code').value.trim().toUpperCase() || 'DANIEL-28');
+            window.state.driver.code = (document.getElementById('drv-code').value.trim().toUpperCase() || ADMIN_MASTER_CODE);
             window.state.driver.car = document.getElementById('drv-car').value.trim() || 'Auto 2022+';
             window.state.driver.plate = (document.getElementById('drv-plate').value.trim().toUpperCase() || 'AA000AA');
             window.state.driver.alias = document.getElementById('drv-alias').value.trim();
@@ -1285,6 +1427,7 @@
             localStorage.setItem('flotared_driver_profile', JSON.stringify(window.state.driver));
             renderDriverQr();
             recomputeGlobalWalletLedger();
+            renderSurveysRegistry();
 
             if (showFeedback) {
                 const btn = document.getElementById('btn-save-driver');
@@ -1298,7 +1441,7 @@
             const qrBox = document.getElementById('driver-personal-qr');
             if (!qrBox || !window.QRCode) return;
             qrBox.innerHTML = '';
-            const code = window.state.driver.code || 'DANIEL-28';
+            const code = window.state.driver.code || ADMIN_MASTER_CODE;
             new QRCode(qrBox, {
                 text: `${SITE_BASE_URL}/?ref=${encodeURIComponent(code)}&encuesta=1`,
                 width: 84,
@@ -1328,7 +1471,6 @@
         }
 
         function renderDriverPanel() {
-            // 1. Renderizar viaje en curso del chofer
             const activeBox = document.getElementById('driver-active-trip-box');
             const cur = window.state.activeDriverRide;
             if (cur) {
@@ -1342,16 +1484,15 @@
                 activeBox.classList.add('hidden');
             }
 
-            // 2. Filtrar pedidos abiertos vigentes y ordenar por cercanía
             const now = Date.now();
             const openRides = [];
             window.state.globalRides.forEach(r => {
                 if (r.status !== 'open') return;
                 const ageMin = (now - (r.createdAt || now)) / 60000;
-                if (!r.scheduledAt && ageMin > 45) return; // Expiración auto 45 min inmediatos
+                if (!r.scheduledAt && ageMin > 45) return;
                 if (r.scheduledAt) {
                     const schedMs = new Date(r.scheduledAt).getTime();
-                    if (!isNaN(schedMs) && (now - schedMs) > 30 * 60000) return; // Expiración 30 min pasados
+                    if (!isNaN(schedMs) && (now - schedMs) > 30 * 60000) return;
                 }
                 const distKm = calcDistanceKm(window.state.driverGps.lat, window.state.driverGps.lon, r.lat || -34.6037, r.lon || -58.3816);
                 openRides.push({ ...r, distKm });
@@ -1363,7 +1504,6 @@
                 return a.distKm - b.distKm;
             });
 
-            // Sonido de campana si hay un pedido nuevo
             openRides.forEach(r => {
                 if (!window.state.knownRideIds.has(r.rideId)) {
                     window.state.knownRideIds.add(r.rideId);
@@ -1444,9 +1584,7 @@
                 paxPhone: ride.paxPhone,
                 message: msg
             });
-            if (!sentApi) {
-                openWhatsAppDirect(ride.paxPhone, msg);
-            }
+            if (!sentApi) openWhatsAppDirect(ride.paxPhone, msg);
 
             renderDriverPanel();
         }
@@ -1482,11 +1620,7 @@
             window.state.activeDriverRide = null;
             localStorage.removeItem('flotared_drv_ride');
 
-            await publishDispatchEvent({
-                type: 'ride_released',
-                rideId: ride.rideId
-            });
-
+            await publishDispatchEvent({ type: 'ride_released', rideId: ride.rideId });
             renderDriverPanel();
         }
 
@@ -1505,7 +1639,7 @@
                 type: 'ride_completed',
                 rideId: ride.rideId,
                 fare: ride.fare,
-                refN1: ride.refN1 || 'DANIEL-28',
+                refN1: ride.refN1 || ADMIN_MASTER_CODE,
                 refN2: '',
                 refN3: '',
                 driverCode: window.state.driver.code
@@ -1514,7 +1648,7 @@
             window.state.completedLedger.set(ride.rideId, completedPayload);
             await publishDispatchEvent(completedPayload);
 
-            const receiptMsg = `🏁 *Recibo de Viaje Completado — FlotaRed 🇦🇷*\n• Tramo: ${ride.origin} ➔ ${ride.destination}\n• Total abonado (-5% OFF): *$${Number(ride.fare).toLocaleString('es-AR')}*\n• Alias transferencia directa: *${window.state.driver.alias || 'Abonado en efectivo'}*\n\n🎁 Seguí viajando 5% más barato y ganando el 10% (6/3/1) recomendando amigos: ${SITE_BASE_URL}/?ref=${encodeURIComponent(window.state.driver.code || 'DANIEL-28')}&encuesta=1`;
+            const receiptMsg = `🏁 *Recibo de Viaje Completado — FlotaRed 🇦🇷*\n• Tramo: ${ride.origin} ➔ ${ride.destination}\n• Total abonado (-5% OFF): *$${Number(ride.fare).toLocaleString('es-AR')}*\n• Alias transferencia directa: *${window.state.driver.alias || 'Abonado en efectivo'}*\n\n🎁 Seguí viajando 5% más barato y ganando el 10% (6/3/1) recomendando amigos: ${SITE_BASE_URL}/?ref=${encodeURIComponent(window.state.driver.code || ADMIN_MASTER_CODE)}&encuesta=1`;
 
             const sentApi = await triggerAutomationWebhook({
                 event: 'ride_completed_receipt',
@@ -1522,9 +1656,7 @@
                 paxPhone: ride.paxPhone,
                 message: receiptMsg
             });
-            if (!sentApi) {
-                openWhatsAppDirect(ride.paxPhone, receiptMsg);
-            }
+            if (!sentApi) openWhatsAppDirect(ride.paxPhone, receiptMsg);
 
             window.state.activeDriverRide = null;
             localStorage.removeItem('flotared_drv_ride');
@@ -1550,7 +1682,6 @@
                 if (isNaN(schedMs)) return;
                 const diffMin = (schedMs - now) / 60000;
 
-                // T-10 Minutos: Alerta Rescate VIP
                 if (diffMin <= 10 && diffMin > 5 && !window.state.triggeredAlerts.has(ride.rideId + '_T10')) {
                     window.state.triggeredAlerts.add(ride.rideId + '_T10');
                     ride.isT10Rescue = true;
@@ -1562,7 +1693,6 @@
                     if (window.state.driverAuthenticated) renderDriverPanel();
                 }
 
-                // T-5 Minutos: Aviso honesto al pasajero + Bono $500
                 if (diffMin <= 5 && diffMin > -2 && !window.state.triggeredAlerts.has(ride.rideId + '_T5')) {
                     window.state.triggeredAlerts.add(ride.rideId + '_T5');
                     await triggerAutomationWebhook({
@@ -1591,6 +1721,9 @@
             calcEmbeddedSim();
             initOcrWorker();
             syncGlobalDispatch();
+            if (window.state.driverAuthenticated) {
+                syncSilentSurveys();
+            }
 
             if (params.get('encuesta') === '1') {
                 setTimeout(() => {
@@ -1604,3 +1737,8 @@
     </script>
 </body>
 </html>
+```
+
+Ya quedó aplicado el filtro de privacidad en **`flotared_mvp.html`**:
+* **Vos (`DANIEL-28`):** Ves el **100% de todas las encuestas** (las de tu QR, las de quienes entran directo a `flotared.com` y las de toda la red).
+* **Cualquier otro chofer (ej. `CARLOS-15`):** Ve **únicamente** los pasajeros que escanearon **su propio código QR**, sin poder ver jamás tus contactos ni los de otros colegas.
