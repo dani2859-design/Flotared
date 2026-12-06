@@ -245,7 +245,7 @@ async function compartir(texto, url) {
   try { await navigator.clipboard.writeText(texto + ' ' + url); $('msg').textContent = 'Link copiado. Pegalo en WhatsApp.'; }
   catch (e) { prompt('Copiá este link:', texto + ' ' + url); }
 }
-$('btn-sh-pax').onclick = () => MI_COD && compartir('Pedí tu viaje con un chofer de FlotaRed y tenés 5% de descuento sobre el precio de la app:', waInv(MI_COD));
+$('btn-sh-pax').onclick = () => MI_COD && compartir('Estamos en prelanzamiento de FlotaRed, la red de choferes de Buenos Aires. Sumate como pasajero: te hacen una encuesta corta de 4 preguntas por WhatsApp y después podés pedir viajes con 5% de descuento sobre el precio de la app:', waInv(MI_COD));
 $('btn-sh-chof').onclick = () => MI_COD && compartir('Sumate a FlotaRed, la red de choferes de Uber, DiDi y Cabify:', 'https://flotared.com/?ref=' + MI_COD);
 function showDrv(m) {
   const saldo = (m.debe || 0) - (m.aFavor || 0) - (m.pagado || 0), TOPE = topeDe(m);
