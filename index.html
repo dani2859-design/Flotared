@@ -41,6 +41,7 @@ input[type=range]{padding:0;height:28px;accent-color:var(--em)}
   <div class="card"><b>Qué ganás</b><div class="ben" style="margin-top:8px">
     <div><b>84% - 90%</b>del viaje es tuyo (90% con tus propios pasajeros). Cobrás directo, sin esperar pagos.</div>
     <div><b>6% / 3% / 1%</b>de comisión en cada viaje de los pasajeros que sumás vos y tu red de choferes (3 niveles), venga o no con vos.</div>
+    <div><b>1%</b>de cada viaje que haga un chofer que recomendaste, aunque el pasajero no sea de él.</div>
     <div><b>5% OFF</b>para tus pasajeros sobre el precio de la app, más un bono de $1.000 en su primer viaje de $10.000 o más.</div>
     <div><b>Tu QR</b>una vez, y cada pasajero que suma te genera ingresos todos los meses.</div>
   </div></div>
@@ -92,7 +93,7 @@ input[type=range]{padding:0;height:28px;accent-color:var(--em)}
 </section>
 
 <section id="drv" hidden>
-  <div class="card"><div id="drv-kpis" class="kpis"></div><p id="drv-info" class="mut"></p></div>
+  <div class="card"><div id="drv-kpis" class="kpis"></div><p id="drv-info" class="mut"></p><div class="row"><button id="btn-sh-pax" class="sec">Compartir link para pasajeros</button><button id="btn-sh-chof" class="sec">Invitar a un chofer</button></div></div>
   <div id="drv-meta" class="card" hidden></div>
   <div id="drv-pago" class="card" hidden></div>
   <div id="drv-docs" class="card" hidden><b>Tus documentos</b><p class="mut">Para aprobarte necesitamos todos los obligatorios. Podés volver a subir uno si salió mal.</p><div id="docs-lista"></div></div>
@@ -236,12 +237,22 @@ function pintarMeta(m) {
   box.append(mk('p', t, 'mut'));
 }
 
+let MI_COD = '';
+async function compartir(texto, url) {
+  try {
+    if (navigator.share) { await navigator.share({ text: texto, url }); return; }
+  } catch (e) { if (e && e.name === 'AbortError') return; }
+  try { await navigator.clipboard.writeText(texto + ' ' + url); $('msg').textContent = 'Link copiado. Pegalo en WhatsApp.'; }
+  catch (e) { prompt('Copiá este link:', texto + ' ' + url); }
+}
+$('btn-sh-pax').onclick = () => MI_COD && compartir('Pedí tu viaje con un chofer de FlotaRed y tenés 5% de descuento sobre el precio de la app:', waInv(MI_COD));
+$('btn-sh-chof').onclick = () => MI_COD && compartir('Sumate a FlotaRed, la red de choferes de Uber, DiDi y Cabify:', 'https://flotared.com/?ref=' + MI_COD);
 function showDrv(m) {
   const saldo = (m.debe || 0) - (m.aFavor || 0) - (m.pagado || 0), TOPE = topeDe(m);
   const e = saldo >= TOPE ? ['BLOQUEADO', 'bad'] : saldo >= TOPE * R.avisoPct / 100 ? ['ALERTA', 'warn'] : ['ACTIVO', 'ok'];
   kpi($('drv-kpis'), [['Saldo', money(saldo), ''], ['Tope', money(TOPE), ''], ['Estado', e[0], e[1]]]);
   pintarMeta(m); pintarPago(m, saldo, TOPE);
-  $('drv-info').textContent = (m.aprobado ? 'Cuenta aprobada. ' : 'Tu cuenta está pendiente de aprobación (requisitos de socio fundador). ') + 'Tu código: ' + m.codigo + '. Link para tus pasajeros (ponelo en tu QR): ' + waInv(m.codigo);
+  $('drv-info').textContent = (m.aprobado ? 'Cuenta aprobada. ' : 'Tu cuenta está pendiente de aprobación (requisitos de socio fundador). ') + 'Tu código: ' + m.codigo + '. Usá los botones de abajo para compartir tus links.'; MI_COD = m.codigo;
   $('drv-operativo').hidden = !m.aprobado;
   $('drv-docs').hidden = !!m.aprobado;
   if (!m.aprobado && auth.currentUser) pintarDocs(auth.currentUser.uid);
