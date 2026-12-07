@@ -22,6 +22,7 @@ button:disabled{opacity:.5}
 input[type=range]{padding:0;height:28px;accent-color:var(--em)}
 .est label{display:flex;justify-content:space-between;font-size:14px;color:var(--mut);margin-top:8px}.est label b{color:var(--ink)}
 .big{font-size:30px;font-weight:900;color:var(--em)}.escen{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.escen button{padding:8px;font-size:14px}
+.btnlink{display:block;text-align:center;padding:12px;border-radius:12px;background:var(--em);color:#04120a;font-weight:700;text-decoration:none;margin-top:8px}
 .pill{display:inline-block;padding:2px 8px;border-radius:99px;background:#020617;border:1px solid var(--line);font-size:13px}
 .meter{height:10px;border-radius:99px;background:#020617;overflow:hidden;margin:6px 0}.meter i{display:block;height:100%;background:var(--em)}
 .alias{font-size:22px;font-weight:900;letter-spacing:.5px;text-align:center;padding:8px;border:1px dashed var(--sky);border-radius:10px;margin:8px 0}
@@ -34,25 +35,28 @@ input[type=range]{padding:0;height:28px;accent-color:var(--em)}
 <section id="landing">
   <div class="card hero">
     <span id="inv-quien" class="pill" hidden></span>
-    <h2>Quedate con más de lo que generás, y cobrá también por tu red</h2>
-    <p>FlotaRed es una red argentina de choferes de Uber, DiDi y Cabify. Tus pasajeros piden por WhatsApp con 5% menos que en la app, le pagan directo a vos, y vos ganás por cada viaje de la gente que sumás.</p>
-    <button id="btn-cta">Quiero ser socio fundador</button>
+    <h2>Armá tu propia red de pasajeros y cobrá directo</h2>
+    <p>FlotaRed es una red argentina de choferes de Uber, DiDi y Cabify, en prelanzamiento. Tus pasajeros piden por WhatsApp con 5% menos que en la app y le pagan directo a vos. Primero te explicamos cómo funciona; si te sirve, completás el registro.</p>
+    <button id="btn-cta">Quiero que me expliquen la propuesta</button>
+    <a id="btn-wa" class="btnlink" href="#" target="_blank" rel="noopener">Hablar por WhatsApp</a>
   </div>
-  <div class="card"><b>Qué ganás</b><div class="ben" style="margin-top:8px">
+  <div class="card"><b>Cómo se reparte cada viaje</b><div class="ben" style="margin-top:8px">
     <div><b>84% - 90%</b>del viaje es tuyo (90% con tus propios pasajeros). Cobrás directo, sin esperar pagos.</div>
-    <div><b>6% / 3% / 1%</b>de comisión en cada viaje de los pasajeros que sumás vos y tu red de choferes (3 niveles), venga o no con vos.</div>
-    <div><b>1%</b>de cada viaje que haga un chofer que recomendaste, aunque el pasajero no sea de él.</div>
+    <div><b>6% / 3% / 1%</b>se reparte entre quienes recomendaron al pasajero (3 niveles hacia arriba). Si un nivel no existe, ese porcentaje queda en FlotaRed.</div>
+    <div><b>4% + 1%</b>comisión de plataforma (4%) y un pozo mensual para choferes (1%).</div>
+    <div><b>1%</b>va a quien recomendó al chofer que hace el viaje. Si el chofer no tiene quien lo recomendó, ese 1% queda en FlotaRed.</div>
     <div><b>5% OFF</b>para tus pasajeros sobre el precio de la app, más un bono de $1.000 en su primer viaje de $10.000 o más.</div>
-    <div><b>Tu QR</b>una vez, y cada pasajero que suma te genera ingresos todos los meses.</div>
+    <div><b>Tu QR</b>lo mostrás una vez y cada pasajero queda registrado en tu red de pasajeros.</div>
   </div></div>
   <div class="card"><b>Cómo funciona</b><ol class="pasos">
-    <li>Te registrás y subís tus documentos. Te aprobamos.</li>
+    <li>Dejás tu nombre y WhatsApp. Te escribimos y te explicamos la propuesta.</li>
+    <li>Si te interesa, completás el registro y subís tus documentos. Te aprobamos.</li>
     <li>Le mostrás tu QR/link a tus pasajeros: se registran por WhatsApp en 1 minuto.</li>
     <li>El pasajero pide, los choferes del grupo toman el viaje, el pasajero te paga directo.</li>
     <li>Cuando confirma, se acreditan tus comisiones. Vos le pagás a FlotaRed solo cuando tu saldo lo pide.</li>
   </ol></div>
-  <div class="card est"><b>Calculá cuánto podés generar con tu red</b>
-    <p class="mut">Hoy hacés muchos viajes y al terminar el día no te queda nada de ellos. Si todos los días mostrás tu link, en pocos meses empezás a cobrar por los viajes de tu red, sin manejar.</p>
+  <div class="card est"><b>Ejemplo de cálculo con tu red</b>
+    <p class="mut">Es solo un ejemplo para que entiendas cómo funciona el reparto. Cambiá los números por los tuyos: los resultados dependen de cuánta gente sumes y de cuánto viaje, y no están asegurados.</p>
     <div class="escen"><button class="sec" data-w="2">Conservador<br>2/semana</button><button class="sec" data-w="7">Base<br>1 por día</button><button class="sec" data-w="14">Optimista<br>2 por día</button></div>
     <label>Precio promedio de un viaje en la app <b id="o-P"></b></label><input id="e-P" type="range" min="4000" max="30000" step="500" value="10000">
     <label>Pasajeros nuevos que sumás por semana <b id="o-w"></b></label><input id="e-w" type="range" min="1" max="30" step="1" value="7">
@@ -62,21 +66,28 @@ input[type=range]{padding:0;height:28px;accent-color:var(--em)}
     <label>Pasajeros que siguen usándolo <b id="o-A"></b></label><input id="e-A" type="range" min="10" max="100" step="5" value="50">
     <label>Choferes que invitás (traen 1 pasajero por semana cada uno) <b id="o-K"></b></label><input id="e-K" type="range" min="0" max="10" step="1" value="0">
     <svg id="grafico" viewBox="0 0 320 140" style="width:100%;margin-top:10px" role="img" aria-label="Ingreso mensual por mes"></svg>
-    <p>En el mes 6 podrías cobrar por mes</p><div class="big" id="r-mes6"></div>
+    <p>En el mes 6, en este ejemplo, el reparto sería de</p><div class="big" id="r-mes6"></div>
     <p class="mut" id="r-det"></p>
     <p class="mut">Acumulado en 6 meses: <b id="r-tot"></b></p>
     <p class="mut" style="font-size:12px">Es una simulación con los supuestos que ves arriba, no una promesa ni un ingreso asegurado. Depende de cuánta gente sumes y cuánto viaje. Las comisiones se acreditan cuando el pasajero confirma el viaje.</p>
+  </div>
+  <div id="pre" class="card"><b>¿Te interesa? Dejá tus datos</b>
+    <p class="mut">Te escribimos por WhatsApp para explicarte cómo funciona. No hace falta subir documentos ahora.</p>
+    <div id="pre-form"><input id="pre-nombre" placeholder="Nombre y apellido"><input id="pre-tel" type="tel" placeholder="WhatsApp con código de área, sin 0 ni 15 (ej: 11 5555-4444)">
+    <button id="btn-pre">Quiero que me contacten</button></div>
+    <p id="pre-ok" class="ok" hidden>Listo, recibimos tus datos. Te vamos a escribir por WhatsApp.</p>
+    <p class="mut" style="font-size:12px;margin-top:8px">Usamos tu nombre y número solo para contactarte por FlotaRed.</p>
   </div>
   <div class="card"><b>Requisitos</b><ul class="pasos">
     <li>Vehículo modelo 2022 o más nuevo, con seguro vigente.</li>
     <li>Licencia profesional, cédula y certificado de antecedentes penales.</li>
     <li>Calificación de 4,85 o más en tu app.</li>
-    <li>Meta obligatoria: invitar al menos 5 pasajeros en los primeros 30 días desde que te aprobamos. Si no llegás, tu lugar se libera. 5 es el mínimo: cuantos más sumes, más ganás.</li>
-    <li>Cupo limitado de socios fundadores.</li>
+    <li>Meta de pasajeros propios: te informamos la cantidad y el plazo al aprobarte. Si no se alcanza, el lugar puede liberarse.</li>
   </ul></div>
 </section>
 
 <section id="auth" class="card">
+  <b>Registro completo</b><p class="mut">Completalo cuando ya te hayamos explicado la propuesta.</p>
   <input id="email" type="email" placeholder="Email" autocomplete="email">
   <input id="pass" type="password" placeholder="Contraseña (mínimo 6)" autocomplete="current-password">
   <button id="btn-login">Ingresar</button>
@@ -297,8 +308,17 @@ function showMine() {
 }
 
 // ---- Portada: invitacion, estimador de ingresos
-$('btn-cta').onclick = () => { $('auth').scrollIntoView({ behavior: 'smooth' }); $('nombre').focus({ preventScroll: true }); };
+$('btn-cta').onclick = () => { $('pre').scrollIntoView({ behavior: 'smooth' }); $('pre-nombre').focus({ preventScroll: true }); };
+$('btn-wa').href = 'https://wa.me/5491159555700?text=' + encodeURIComponent('Hola Daniel, vi FlotaRed y quiero que me expliques la propuesta');
 const refIn = $('ref').value;
+$('btn-pre').onclick = async () => {
+  try {
+    $('btn-pre').disabled = true;
+    await call('preinscribir', { nombre: $('pre-nombre').value, telefono: $('pre-tel').value, ref: refIn });
+    $('pre-form').hidden = true; $('pre-ok').hidden = false; say('', '');
+  } catch (e) { say(e.message || 'Ocurrió un error', 'bad'); }
+  $('btn-pre').disabled = false;
+};
 if (refIn) call('infoInvitacion', { ref: refIn }).then((r) => { if (r && r.nombre) { const p = $('inv-quien'); p.textContent = 'Te invitó ' + r.nombre; p.hidden = false; } }).catch(() => {});
 
 const E = (id) => $('e-' + id);
