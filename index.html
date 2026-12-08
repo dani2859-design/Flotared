@@ -27,6 +27,23 @@ input[type=range]{padding:0;height:28px;accent-color:var(--em)}
 .meter{height:10px;border-radius:99px;background:#020617;overflow:hidden;margin:6px 0}.meter i{display:block;height:100%;background:var(--em)}
 .alias{font-size:22px;font-weight:900;letter-spacing:.5px;text-align:center;padding:8px;border:1px dashed var(--sky);border-radius:10px;margin:8px 0}
 </style>
+<!-- Meta Pixel Code -->
+<script>
+!function(f,b,e,v,n,t,s)
+{if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+n.queue=[];t=b.createElement(e);t.async=!0;
+t.src=v;s=b.getElementsByTagName(e)[0];
+s.parentNode.insertBefore(t,s)}(window, document,'script',
+'https://connect.facebook.net/en_US/fbevents.js');
+fbq('init', '1940033400502967');
+fbq('track', 'PageView');
+</script>
+<noscript><img height="1" width="1" style="display:none"
+src="https://www.facebook.com/tr?id=1940033400502967&ev=PageView&noscript=1"
+/></noscript>
+<!-- End Meta Pixel Code -->
 </head>
 <body><main>
 <h1>Flota<span style="color:var(--sky)">Red</span> 🇦🇷 <span class="mut">choferes</span></h1>
@@ -76,7 +93,7 @@ input[type=range]{padding:0;height:28px;accent-color:var(--em)}
     <div id="pre-form"><input id="pre-nombre" placeholder="Nombre y apellido"><input id="pre-tel" type="tel" placeholder="WhatsApp con código de área, sin 0 ni 15 (ej: 11 5555-4444)">
     <button id="btn-pre">Quiero que me contacten</button></div>
     <p id="pre-ok" class="ok" hidden>Listo, recibimos tus datos. Te vamos a escribir por WhatsApp.</p>
-    <p class="mut" style="font-size:12px;margin-top:8px">Usamos tu nombre y número solo para contactarte por FlotaRed.</p>
+    <p class="mut" style="font-size:12px;margin-top:8px">Usamos tu nombre y número solo para contactarte por FlotaRed. Este sitio usa el píxel de Meta (Facebook) para medir la efectividad de nuestros anuncios; no le enviamos tu nombre ni tu teléfono.</p>
   </div>
   <div class="card"><b>Requisitos</b><ul class="pasos">
     <li>Vehículo modelo 2022 o más nuevo, con seguro vigente.</li>
@@ -138,6 +155,7 @@ let R = { tope: 14000, topeBase: 5000, topePorPasajero: 1800, metaPasajeros: 5, 
 const topeDe = (m) => Math.min(R.tope, R.topeBase + R.topePorPasajero * (m.nPasajeros || 0));
 
 const $ = (id) => document.getElementById(id);
+const track = (ev) => { try { if (window.fbq) window.fbq('track', ev); } catch (_) { /* el píxel nunca debe romper el registro */ } };
 const app = initializeApp(FIREBASE_CONFIG), auth = getAuth(app), db = getFirestore(app), fns = getFunctions(app), stg = getStorage(app);
 // [clave, nombre, obligatorio]. Misma lista de claves que DOCS_REQ en functions/index.js
 const DOCS = [['perfil', 'Foto de perfil (tu cara, de frente)', true], ['dni_frente', 'DNI - frente', true], ['dni_dorso', 'DNI - dorso', true],
@@ -206,6 +224,7 @@ $('btn-reg').onclick = () => run((async () => {
   try {
     await call('registrarMiembro', { tipo: 'chofer', nombre: $('nombre').value, telefono: $('tel').value, ref: $('ref').value, auto: $('auto').value, anio: $('anio').value, patente: $('patente').value, alias: $('alias').value, acepto: true });
   } catch (e) { if (creado) { try { await deleteUser(u); } catch (_) { /* nada */ } } throw e; }
+  track('CompleteRegistration');
   // Alta hecha: ahora los documentos. Si alguno falla, el chofer los completa desde su panel (no se pierde el alta).
   const malos = [];
   for (const [k, label] of DOCS) { const f = $('doc-' + k).files[0]; if (f) { try { await subirDoc(u.uid, k, f); } catch (e) { malos.push(label); } } }
@@ -315,7 +334,7 @@ $('btn-pre').onclick = async () => {
   try {
     $('btn-pre').disabled = true;
     await call('preinscribir', { nombre: $('pre-nombre').value, telefono: $('pre-tel').value, ref: refIn });
-    $('pre-form').hidden = true; $('pre-ok').hidden = false; say('', '');
+    $('pre-form').hidden = true; $('pre-ok').hidden = false; say('', ''); track('Lead');
   } catch (e) { say(e.message || 'Ocurrió un error', 'bad'); }
   $('btn-pre').disabled = false;
 };
