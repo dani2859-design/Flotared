@@ -23,6 +23,7 @@ input[type=range]{padding:0;height:28px;accent-color:var(--em)}
 .est label{display:flex;justify-content:space-between;font-size:14px;color:var(--mut);margin-top:8px}.est label b{color:var(--ink)}
 .big{font-size:30px;font-weight:900;color:var(--em)}.escen{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.escen button{padding:8px;font-size:14px}
 .btnlink{display:block;text-align:center;padding:12px;border-radius:12px;background:var(--em);color:#04120a;font-weight:700;text-decoration:none;margin-top:8px}
+.btnlink.sec2{background:var(--card);color:var(--ink);border:1px solid var(--line)}
 .pill{display:inline-block;padding:2px 8px;border-radius:99px;background:#020617;border:1px solid var(--line);font-size:13px}
 .meter{height:10px;border-radius:99px;background:#020617;overflow:hidden;margin:6px 0}.meter i{display:block;height:100%;background:var(--em)}
 .alias{font-size:22px;font-weight:900;letter-spacing:.5px;text-align:center;padding:8px;border:1px dashed var(--sky);border-radius:10px;margin:8px 0}
@@ -53,9 +54,9 @@ src="https://www.facebook.com/tr?id=1940033400502967&ev=PageView&noscript=1"
   <div class="card hero">
     <span id="inv-quien" class="pill" hidden></span>
     <h2>Armá tu propia red de pasajeros y cobrá directo</h2>
-    <p>FlotaRed es una red argentina de choferes de Uber, DiDi y Cabify, en prelanzamiento. Tus pasajeros piden por WhatsApp con 5% menos que en la app y le pagan directo a vos. Primero te explicamos cómo funciona; si te sirve, completás el registro.</p>
-    <button id="btn-cta">Quiero que me expliquen la propuesta</button>
-    <a id="btn-wa" class="btnlink" href="#" target="_blank" rel="noopener">Hablar por WhatsApp</a>
+    <p>FlotaRed es una red argentina de choferes de Uber, DiDi y Cabify, en prelanzamiento. Tus pasajeros piden por WhatsApp con 5% menos que en la app y le pagan directo a vos. Escribinos por WhatsApp y te explicamos cómo funciona, sin compromiso.</p>
+    <a id="btn-wa" class="btnlink" href="#" target="_blank" rel="noopener">Hablar con Daniel por WhatsApp</a>
+    <a id="btn-colega" class="btnlink sec2" href="#" target="_blank" rel="noopener">Compartir con otro chofer</a>
   </div>
   <div class="card"><b>Cómo se reparte cada viaje</b><div class="ben" style="margin-top:8px">
     <div><b>84% - 90%</b>del viaje es tuyo (90% con tus propios pasajeros). Cobrás directo, sin esperar pagos.</div>
@@ -66,8 +67,8 @@ src="https://www.facebook.com/tr?id=1940033400502967&ev=PageView&noscript=1"
     <div><b>Tu QR</b>lo mostrás una vez y cada pasajero queda registrado en tu red de pasajeros.</div>
   </div></div>
   <div class="card"><b>Cómo funciona</b><ol class="pasos">
-    <li>Dejás tu nombre y WhatsApp. Te escribimos y te explicamos la propuesta.</li>
-    <li>Si te interesa, completás el registro y subís tus documentos. Te aprobamos.</li>
+    <li>Nos escribís por WhatsApp y te explicamos la propuesta.</li>
+    <li>Si te interesa, te pasamos el link para registrarte y subir tus documentos. Te aprobamos.</li>
     <li>Le mostrás tu QR/link a tus pasajeros: se registran por WhatsApp en 1 minuto.</li>
     <li>El pasajero pide, los choferes del grupo toman el viaje, el pasajero te paga directo.</li>
     <li>Cuando confirma, se acreditan tus comisiones. Vos le pagás a FlotaRed solo cuando tu saldo lo pide.</li>
@@ -88,12 +89,11 @@ src="https://www.facebook.com/tr?id=1940033400502967&ev=PageView&noscript=1"
     <p class="mut">Acumulado en 6 meses: <b id="r-tot"></b></p>
     <p class="mut" style="font-size:12px">Es una simulación con los supuestos que ves arriba, no una promesa ni un ingreso asegurado. Depende de cuánta gente sumes y cuánto viaje. Las comisiones se acreditan cuando el pasajero confirma el viaje.</p>
   </div>
-  <div id="pre" class="card"><b>¿Te interesa? Dejá tus datos</b>
-    <p class="mut">Te escribimos por WhatsApp para explicarte cómo funciona. No hace falta subir documentos ahora.</p>
-    <div id="pre-form"><input id="pre-nombre" placeholder="Nombre y apellido"><input id="pre-tel" type="tel" placeholder="WhatsApp con código de área, sin 0 ni 15 (ej: 11 5555-4444)">
-    <button id="btn-pre">Quiero que me contacten</button></div>
-    <p id="pre-ok" class="ok" hidden>Listo, recibimos tus datos. Te vamos a escribir por WhatsApp.</p>
-    <p class="mut" style="font-size:12px;margin-top:8px">Usamos tu nombre y número solo para contactarte por FlotaRed. Este sitio usa el píxel de Meta (Facebook) para medir la efectividad de nuestros anuncios; no le enviamos tu nombre ni tu teléfono.</p>
+  <div class="card"><b>¿Te interesa?</b>
+    <p class="mut">Escribinos por WhatsApp. No hace falta cargar datos ni documentos ahora.</p>
+    <a id="btn-wa2" class="btnlink" href="#" target="_blank" rel="noopener">Hablar con Daniel por WhatsApp</a>
+    <a id="btn-colega2" class="btnlink sec2" href="#" target="_blank" rel="noopener">Compartir con otro chofer</a>
+    <p class="mut" style="font-size:12px;margin-top:8px">Este sitio usa el píxel de Meta (Facebook) para medir la efectividad de nuestros anuncios; no le enviamos tu nombre ni tu teléfono.</p>
   </div>
   <div class="card"><b>Requisitos</b><ul class="pasos">
     <li>Vehículo modelo 2022 o más nuevo, con seguro vigente.</li>
@@ -104,20 +104,11 @@ src="https://www.facebook.com/tr?id=1940033400502967&ev=PageView&noscript=1"
 </section>
 
 <section id="auth" class="card">
-  <b>Registro completo</b><p class="mut">Completalo cuando ya te hayamos explicado la propuesta.</p>
+  <b>¿Ya sos parte de FlotaRed? Ingresá</b>
   <input id="email" type="email" placeholder="Email" autocomplete="email">
-  <input id="pass" type="password" placeholder="Contraseña (mínimo 6)" autocomplete="current-password">
-  <button id="btn-login">Ingresar</button>
-  <p class="mut">¿Primera vez? Completá los datos y tocá Registrarme. Los pasajeros no se registran acá: lo hacen por WhatsApp con tu link de invitación.</p>
-  <input id="nombre" placeholder="Nombre y apellido"><input id="tel" type="tel" placeholder="WhatsApp con código de área, sin 0 ni 15 (ej: 11 5555-4444)">
-  <input id="ref" placeholder="Código de quien te invitó (opcional)">
-  <input id="auto" placeholder="Vehículo (ej: Fiat Cronos)"><input id="anio" type="number" placeholder="Año del vehículo (2022 o más nuevo)">
-  <input id="patente" placeholder="Patente"><input id="alias" placeholder="Alias o CVU para cobros directos">
-  <h2>Documentación para verificarte</h2>
-  <p class="mut">Fotos claras y con buena luz (o PDF). Se guardan en forma privada: solo las ve FlotaRed para aprobarte.</p>
-  <div id="reg-docs"></div>
-  <label class="mut" style="display:flex;gap:10px;align-items:flex-start;margin:10px 0"><input type="checkbox" id="acepto" style="width:auto;margin-top:4px"><span>Acepto que FlotaRed guarde estos documentos para verificar mi identidad y mis antecedentes, y que los use solo para eso.</span></label>
-  <button id="btn-reg" class="sec">Registrarme</button>
+  <input id="pass" type="password" placeholder="Contraseña" autocomplete="current-password">
+  <button id="btn-login" class="sec">Ingresar</button>
+  <p class="mut">Los pasajeros no se registran acá: lo hacen por WhatsApp con el link de invitación de su chofer.</p>
 </section>
 
 <section id="drv" hidden>
@@ -137,7 +128,7 @@ src="https://www.facebook.com/tr?id=1940033400502967&ev=PageView&noscript=1"
 
 <script type="module">
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
-import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, deleteUser, signOut } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
+import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
 import { getFirestore, doc, getDoc, collection, query, where, onSnapshot } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
 import { getFunctions, httpsCallable } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-functions.js';
 import { getStorage, ref as sref, uploadBytes, listAll } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js';
@@ -189,11 +180,6 @@ const run = async (p, ok) => { try { await p; say(ok || '', 'ok'); } catch (e) {
 const kpi = (box, items) => { box.replaceChildren(); items.forEach(([t, v, c]) => { const d = mk('div'); d.append(mk('span', t, 'mut'), mk('b', v, c)); box.append(d); }); };
 const btn = (txt, cls, fn) => { const b = mk('button', txt, cls); b.onclick = () => { b.disabled = true; fn().finally(() => { b.disabled = false; }); }; return b; };
 
-DOCS.forEach(([k, label, req]) => {   // formulario de alta: un selector de archivo por documento
-  const w = mk('div'), i = mk('input'); i.type = 'file'; i.accept = 'image/*,application/pdf'; i.id = 'doc-' + k;
-  w.append(mk('label', label + (req ? ' *' : ''), 'mut'), i); $('reg-docs').append(w);
-});
-
 // Panel del chofer: estado de cada documento y posibilidad de subir o reemplazar uno
 async function pintarDocs(uid) {
   const box = $('docs-lista');
@@ -212,24 +198,7 @@ async function pintarDocs(uid) {
   });
 }
 
-$('ref').value = (new URLSearchParams(location.search).get('ref') || (location.pathname.match(/^\/r\/([A-Za-z0-9-]{3,20})/) || [])[1] || '').toUpperCase();
 $('btn-login').onclick = () => run(signInWithEmailAndPassword(auth, $('email').value.trim(), $('pass').value));
-// Si el alta falla (telefono repetido, año invalido...), se borra el usuario recien creado para poder reintentar
-$('btn-reg').onclick = () => run((async () => {
-  const falta = DOCS.filter(([k, , req]) => req && !$('doc-' + k).files[0]).map((d) => d[1]);
-  if (falta.length) throw new Error('Faltan documentos obligatorios: ' + falta.join(', '));
-  if (!$('acepto').checked) throw new Error('Tenés que aceptar que guardemos tus documentos para verificarte');
-  const creado = !auth.currentUser;
-  const u = auth.currentUser || (await createUserWithEmailAndPassword(auth, $('email').value.trim(), $('pass').value)).user;
-  try {
-    await call('registrarMiembro', { tipo: 'chofer', nombre: $('nombre').value, telefono: $('tel').value, ref: $('ref').value, auto: $('auto').value, anio: $('anio').value, patente: $('patente').value, alias: $('alias').value, acepto: true });
-  } catch (e) { if (creado) { try { await deleteUser(u); } catch (_) { /* nada */ } } throw e; }
-  track('CompleteRegistration');
-  // Alta hecha: ahora los documentos. Si alguno falla, el chofer los completa desde su panel (no se pierde el alta).
-  const malos = [];
-  for (const [k, label] of DOCS) { const f = $('doc-' + k).files[0]; if (f) { try { await subirDoc(u.uid, k, f); } catch (e) { malos.push(label); } } }
-  if (malos.length) throw new Error('Tu cuenta quedó creada, pero no se pudieron subir: ' + malos.join(', ') + '. Subilos desde tu panel.');
-})(), 'Cuenta creada y documentos enviados. Tu cuenta queda pendiente hasta que los verifiquemos.');
 $('btn-out').onclick = () => signOut(auth);
 
 // Tarjeta de recarga: aparece cuando el saldo se acerca al tope. Se paga por transferencia al alias de Mercado Pago.
@@ -327,17 +296,15 @@ function showMine() {
 }
 
 // ---- Portada: invitacion, estimador de ingresos
-$('btn-cta').onclick = () => { $('pre').scrollIntoView({ behavior: 'smooth' }); $('pre-nombre').focus({ preventScroll: true }); };
-$('btn-wa').href = 'https://wa.me/5491159555700?text=' + encodeURIComponent('Hola Daniel, vi FlotaRed y quiero que me expliques la propuesta');
-const refIn = $('ref').value;
-$('btn-pre').onclick = async () => {
-  try {
-    $('btn-pre').disabled = true;
-    await call('preinscribir', { nombre: $('pre-nombre').value, telefono: $('pre-tel').value, ref: refIn });
-    $('pre-form').hidden = true; $('pre-ok').hidden = false; say('', ''); track('Lead');
-  } catch (e) { say(e.message || 'Ocurrió un error', 'bad'); }
-  $('btn-pre').disabled = false;
-};
+const qs = new URLSearchParams(location.search);
+const refIn = (qs.get('ref') || (location.pathname.match(/^\/r\/([A-Za-z0-9-]{3,20})/) || [])[1] || '').toUpperCase();
+const viaIn = (qs.get('via') || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 20);
+// El mensaje a Daniel lleva quién recomendó (código) y por dónde llegó (via), para saber de dónde viene cada contacto
+const msgDaniel = 'Hola Daniel, vi FlotaRed y quiero que me expliques la propuesta' + (refIn ? ' (me invitó ' + refIn + ')' : '') + (viaIn ? ' [' + viaIn + ']' : '');
+const linkWeb = 'https://flotared.com/' + (refIn ? '?ref=' + refIn : '');
+const msgColega = 'Mirá FlotaRed, la red de choferes de Uber, DiDi y Cabify de Buenos Aires. Te explican cómo funciona por WhatsApp: ' + linkWeb;
+['btn-wa', 'btn-wa2'].forEach((id) => { const a = $(id); a.href = 'https://wa.me/5491159555700?text=' + encodeURIComponent(msgDaniel); a.addEventListener('click', () => track('Lead')); });
+['btn-colega', 'btn-colega2'].forEach((id) => { $(id).href = 'https://wa.me/?text=' + encodeURIComponent(msgColega); });
 if (refIn) call('infoInvitacion', { ref: refIn }).then((r) => { if (r && r.nombre) { const p = $('inv-quien'); p.textContent = 'Te invitó ' + r.nombre; p.hidden = false; } }).catch(() => {});
 
 const E = (id) => $('e-' + id);
@@ -378,7 +345,7 @@ onAuthStateChanged(auth, (u) => {
   let subPedidos = false;
   unsubs.push(onSnapshot(doc(db, 'config', 'reglas'), (s) => { if (s.exists()) { const d = s.data(); ['tope', 'topeBase', 'topePorPasajero', 'metaPasajeros', 'plazoDias', 'avisoPct'].forEach((k) => { if (typeof d[k] === 'number') R[k] = d[k]; }); if (d.mpAlias) R.mpAlias = d.mpAlias; } }, () => {}));
   unsubs.push(onSnapshot(doc(db, 'miembros', u.uid), (s) => {
-    if (!s.exists()) { $('auth').hidden = false; say('Falta completar el alta: completá los datos y tocá Registrarme.'); return; }
+    if (!s.exists()) { $('auth').hidden = false; say('Tu cuenta todavía no está dada de alta. Pedile a Daniel el link de registro por WhatsApp.', 'warn'); return; }
     const m = s.data(), ped = collection(db, 'pedidos'), err = (e) => say(e.message, 'bad');
     if (m.tipo !== 'chofer') { say('Esta cuenta no es de chofer. Los pasajeros usan WhatsApp.', 'bad'); return; }
     if (!subPedidos && m.aprobado === true) {

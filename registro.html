@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FlotaRed - Registro de choferes</title>
+<meta name="robots" content="noindex">
+<style>
+:root{--bg:#060b14;--card:#0f172a;--ink:#f1f5f9;--mut:#94a3b8;--line:#1e293b;--em:#10b981;--sky:#38bdf8}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+main{max-width:560px;margin:0 auto;padding:16px}h1{font-size:24px;margin:8px 0}h2{font-size:17px;margin:24px 0 8px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:10px}
+input,select,button{font:inherit;width:100%;padding:11px;border-radius:10px;border:1px solid var(--line);background:#020617;color:var(--ink);margin:4px 0}
+button{background:var(--em);color:#04210f;font-weight:800;border:0;cursor:pointer}button.sec{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+button:disabled{opacity:.5}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}.kpis b{display:block;font-size:19px}
+.mut{color:var(--mut);font-size:14px}.ok{color:#34d399}.warn{color:#fbbf24}.bad{color:#fb7185}
+#msg{min-height:24px;margin:8px 0}[hidden]{display:none!important}a{color:var(--sky)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.hero{background:linear-gradient(135deg,#0b3b2e,#0f172a);border-color:#115e46}.hero h2{font-size:22px;margin:4px 0 8px}
+.ben{display:grid;grid-template-columns:1fr 1fr;gap:8px}.ben div{background:#020617;border:1px solid var(--line);border-radius:12px;padding:10px}.ben b{display:block;color:var(--em);font-size:20px}
+.pasos{padding-left:20px;margin:6px 0}.pasos li{margin:4px 0}
+input[type=range]{padding:0;height:28px;accent-color:var(--em)}
+.est label{display:flex;justify-content:space-between;font-size:14px;color:var(--mut);margin-top:8px}.est label b{color:var(--ink)}
+.big{font-size:30px;font-weight:900;color:var(--em)}.escen{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.escen button{padding:8px;font-size:14px}
+.btnlink{display:block;text-align:center;padding:12px;border-radius:12px;background:var(--em);color:#04120a;font-weight:700;text-decoration:none;margin-top:8px}
+.pill{display:inline-block;padding:2px 8px;border-radius:99px;background:#020617;border:1px solid var(--line);font-size:13px}
+.meter{height:10px;border-radius:99px;background:#020617;overflow:hidden;margin:6px 0}.meter i{display:block;height:100%;background:var(--em)}
+.alias{font-size:22px;font-weight:900;letter-spacing:.5px;text-align:center;padding:8px;border:1px dashed var(--sky);border-radius:10px;margin:8px 0}
+</style>
+<!-- Meta Pixel Code -->
+<script>
+!function(f,b,e,v,n,t,s)
+{if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+n.queue=[];t=b.createElement(e);t.async=!0;
+t.src=v;s=b.getElementsByTagName(e)[0];
+s.parentNode.insertBefore(t,s)}(window, document,'script',
+'https://connect.facebook.net/en_US/fbevents.js');
+fbq('init', '1940033400502967');
+fbq('track', 'PageView');
+</script>
+<noscript><img height="1" width="1" style="display:none"
+src="https://www.facebook.com/tr?id=1940033400502967&ev=PageView&noscript=1"
+/></noscript>
+<!-- End Meta Pixel Code -->
+</head>
+<body><main>
+<h1>Flota<span style="color:var(--sky)">Red</span> 🇦🇷 <span class="mut">registro</span></h1>
+<div id="msg"></div>
+<section id="auth" class="card">
+  <b>Registro completo de chofer</b><p class="mut">Completalo cuando ya te hayamos explicado la propuesta. ¿Ya tenés cuenta? <a href="/">Ingresá acá</a>.</p>
+  <input id="email" type="email" placeholder="Email" autocomplete="email">
+  <input id="pass" type="password" placeholder="Contraseña (mínimo 6)" autocomplete="new-password">
+  <input id="nombre" placeholder="Nombre y apellido"><input id="tel" type="tel" placeholder="WhatsApp con código de área, sin 0 ni 15 (ej: 11 5555-4444)">
+  <input id="ref" placeholder="Código de quien te invitó (opcional)">
+  <input id="auto" placeholder="Vehículo (ej: Fiat Cronos)"><input id="anio" type="number" placeholder="Año del vehículo (2022 o más nuevo)">
+  <input id="patente" placeholder="Patente"><input id="alias" placeholder="Alias o CVU para cobros directos">
+  <h2>Documentación para verificarte</h2>
+  <p class="mut">Fotos claras y con buena luz (o PDF). Se guardan en forma privada: solo las ve FlotaRed para aprobarte.</p>
+  <div id="reg-docs"></div>
+  <label class="mut" style="display:flex;gap:10px;align-items:flex-start;margin:10px 0"><input type="checkbox" id="acepto" style="width:auto;margin-top:4px"><span>Acepto que FlotaRed guarde estos documentos para verificar mi identidad y mis antecedentes, y que los use solo para eso.</span></label>
+  <button id="btn-reg">Registrarme</button>
+  <p class="mut" style="font-size:12px;margin-top:8px">Este sitio usa el píxel de Meta (Facebook) para medir la efectividad de nuestros anuncios; no le enviamos tu nombre ni tu teléfono.</p>
+</section>
+</main>
+
+<script type="module">
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
+import { getAuth, createUserWithEmailAndPassword, deleteUser } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
+import { getFunctions, httpsCallable } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-functions.js';
+import { getStorage, ref as sref, uploadBytes } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js';
+
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyAvJ2lM_9tvuBw0PvhTR7NKGs44PaF-KQ8",
+  authDomain: "flotared-bb52d.firebaseapp.com",
+  projectId: "flotared-bb52d",
+  storageBucket: "flotared-bb52d.firebasestorage.app",
+  messagingSenderId: "99860315307",
+  appId: "1:99860315307:web:7e509ab7e1ceca4c290bee"
+};
+const $ = (id) => document.getElementById(id);
+const track = (ev) => { try { if (window.fbq) window.fbq('track', ev); } catch (_) { /* el píxel nunca debe romper el registro */ } };
+const app = initializeApp(FIREBASE_CONFIG), auth = getAuth(app), fns = getFunctions(app), stg = getStorage(app);
+// [clave, nombre, obligatorio]. Misma lista de claves que DOCS_REQ en functions/index.js
+const DOCS = [['perfil', 'Foto de perfil (tu cara, de frente)', true], ['dni_frente', 'DNI - frente', true], ['dni_dorso', 'DNI - dorso', true],
+  ['licencia', 'Licencia de conducir profesional', true], ['cedula', 'Cédula del vehículo (verde o azul)', true], ['seguro', 'Seguro vigente (póliza o comprobante)', true],
+  ['auto_frente', 'Foto del auto - frente (que se vea la patente)', true], ['auto_lateral', 'Foto del auto - lateral', true],
+  ['antecedentes', 'Certificado de antecedentes penales (Reincidencia)', true], ['app', 'Captura de tu perfil en Uber/DiDi/Cabify (recomendado)', false]];
+// Las fotos del celular pesan varios MB: se reducen a 1600 px antes de subirlas (los PDF se suben tal cual)
+const reducir = (f) => new Promise((res) => {
+  if (!f.type.startsWith('image/')) return res(f);
+  const img = new Image(), url = URL.createObjectURL(f);
+  img.onload = () => {
+    const k = Math.min(1, 1600 / Math.max(img.width, img.height)), c = document.createElement('canvas');
+    c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
+    c.toBlob((b) => res(b || f), 'image/jpeg', 0.85);
+  };
+  img.onerror = () => { URL.revokeObjectURL(url); res(f); };
+  img.src = url;
+});
+async function subirDoc(uid, clave, f) {
+  const b = await reducir(f);
+  await uploadBytes(sref(stg, 'docs/' + uid + '/' + clave), b, { contentType: b.type || f.type || 'image/jpeg' });
+}
+const call = (n, d) => httpsCallable(fns, n)(d).then((r) => r.data);
+const say = (t, c) => { $('msg').textContent = t; $('msg').className = c || ''; };
+const mk = (tag, text, cls) => { const e = document.createElement(tag); if (text !== undefined) e.textContent = text; if (cls) e.className = cls; return e; };
+const run = async (p, ok) => { try { await p; say(ok || '', 'ok'); return true; } catch (e) { say(e.message || 'Ocurrió un error', 'bad'); return false; } };
+
+DOCS.forEach(([k, label, req]) => {   // un selector de archivo por documento
+  const w = mk('div'), i = mk('input'); i.type = 'file'; i.accept = 'image/*,application/pdf'; i.id = 'doc-' + k;
+  w.append(mk('label', label + (req ? ' *' : ''), 'mut'), i); $('reg-docs').append(w);
+});
+$('ref').value = (new URLSearchParams(location.search).get('ref') || '').toUpperCase();
+
+// Si el alta falla (telefono repetido, año invalido...), se borra el usuario recien creado para poder reintentar
+$('btn-reg').onclick = async () => {
+  $('btn-reg').disabled = true;
+  const ok = await run((async () => {
+    const falta = DOCS.filter(([k, , req]) => req && !$('doc-' + k).files[0]).map((d) => d[1]);
+    if (falta.length) throw new Error('Faltan documentos obligatorios: ' + falta.join(', '));
+    if (!$('acepto').checked) throw new Error('Tenés que aceptar que guardemos tus documentos para verificarte');
+    await auth.authStateReady();
+    const creado = !auth.currentUser;
+    const u = auth.currentUser || (await createUserWithEmailAndPassword(auth, $('email').value.trim(), $('pass').value)).user;
+    try {
+      await call('registrarMiembro', { tipo: 'chofer', nombre: $('nombre').value, telefono: $('tel').value, ref: $('ref').value, auto: $('auto').value, anio: $('anio').value, patente: $('patente').value, alias: $('alias').value, acepto: true });
+    } catch (e) { if (creado) { try { await deleteUser(u); } catch (_) { /* nada */ } } throw e; }
+    track('CompleteRegistration');
+    // Alta hecha: ahora los documentos. Si alguno falla, el chofer los completa desde su panel (no se pierde el alta).
+    const malos = [];
+    for (const [k, label] of DOCS) { const f = $('doc-' + k).files[0]; if (f) { try { await subirDoc(u.uid, k, f); } catch (e) { malos.push(label); } } }
+    if (malos.length) throw new Error('Tu cuenta quedó creada, pero no se pudieron subir: ' + malos.join(', ') + '. Subilos desde tu panel (entrá en flotared.com).');
+  })(), 'Cuenta creada y documentos enviados. Tu cuenta queda pendiente hasta que los verifiquemos. Te llevamos a tu panel...');
+  if (ok) setTimeout(() => { location.href = '/'; }, 2500);
+  $('btn-reg').disabled = false;
+};
+</script>
+</body></html>
